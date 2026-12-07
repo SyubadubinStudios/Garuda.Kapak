@@ -1,0 +1,165 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <!-- Nusantara Signature Color Palette -->
+    <Color x:Key="ObsidianKerisColor">#0B090E</Color>
+    <Color x:Key="WayangIndigoColor">#171321</Color>
+    <Color x:Key="WayangSurfaceColor">#201A2E</Color>
+    <Color x:Key="GarudaGoldColor">#F2B705</Color>
+    <Color x:Key="GarudaGoldSoftColor">#FDE047</Color>
+    <Color x:Key="MerapiEmberColor">#E63946</Color>
+    <Color x:Key="NusantaraJadeColor">#10B981</Color>
+    <Color x:Key="IvoryLontarColor">#F6EFE2</Color>
+    <Color x:Key="MutedSandColor">#B8AFA1</Color>
+
+    <SolidColorBrush x:Key="ObsidianKerisBrush" Color="{StaticResource ObsidianKerisColor}" />
+    <SolidColorBrush x:Key="WayangIndigoBrush" Color="{StaticResource WayangIndigoColor}" />
+    <SolidColorBrush x:Key="WayangGlassBrush" Color="#DE130F1D" />
+    <SolidColorBrush x:Key="DoubleBezelOuterBrush" Color="#44F2B705" />
+    <SolidColorBrush x:Key="DoubleBezelInnerBrush" Color="#EA151120" />
+    <SolidColorBrush x:Key="GarudaGoldBrush" Color="{StaticResource GarudaGoldColor}" />
+    <SolidColorBrush x:Key="MerapiEmberBrush" Color="{StaticResource MerapiEmberColor}" />
+    <SolidColorBrush x:Key="NusantaraJadeBrush" Color="{StaticResource NusantaraJadeColor}" />
+    <SolidColorBrush x:Key="IvoryLontarBrush" Color="{StaticResource IvoryLontarColor}" />
+    <SolidColorBrush x:Key="MutedSandBrush" Color="{StaticResource MutedSandColor}" />
+
+    <LinearGradientBrush x:Key="GoldShimmerBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Offset="0" Color="#FDE047" />
+      <GradientStop Offset="0.5" Color="#F2B705" />
+      <GradientStop Offset="1" Color="#C27803" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="EmberGradientBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+      <GradientStop Offset="0" Color="#B91C1C" />
+      <GradientStop Offset="0.6" Color="#E63946" />
+      <GradientStop Offset="1" Color="#F97316" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="JadeGradientBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+      <GradientStop Offset="0" Color="#047857" />
+      <GradientStop Offset="1" Color="#10B981" />
+    </LinearGradientBrush>
+
+    <FontFamily x:Key="DisplayFont">Sitka Heading, Cambria, Georgia, serif</FontFamily>
+    <FontFamily x:Key="UiFont">Bahnschrift, Segoe UI Variable, sans-serif</FontFamily>
+    <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, monospace</FontFamily>
+  </Styles.Resources>
+
+  <!-- Double-Bezel Outer Shell -->
+  <Style Selector="Border.bezel-outer">
+    <Setter Property="Background" Value="#24FFFFFF" />
+    <Setter Property="BorderBrush" Value="#55F2B705" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="18" />
+    <Setter Property="Padding" Value="4" />
+  </Style>
+
+  <!-- Double-Bezel Inner Core -->
+  <Style Selector="Border.bezel-inner">
+    <Setter Property="Background" Value="{StaticResource DoubleBezelInnerBrush}" />
+    <Setter Property="BorderBrush" Value="#26FFFFFF" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Padding" Value="16" />
+  </Style>
+
+  <!-- Eyebrow Pill Badge -->
+  <Style Selector="Border.eyebrow">
+    <Setter Property="Background" Value="#33F2B705" />
+    <Setter Property="BorderBrush" Value="#88F2B705" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="12,4" />
+  </Style>
+
+  <!-- Primary Nusantara Gold CTA Pill Button -->
+  <Style Selector="Button.cta-primary">
+    <Setter Property="Background" Value="{StaticResource GoldShimmerBrush}" />
+    <Setter Property="Foreground" Value="#0B090E" />
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="22,11,10,11" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="CubicEaseOut" />
+        <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.cta-primary:pointerover">
+    <Setter Property="RenderTransform" Value="scale(1.025)" />
+    <Setter Property="Opacity" Value="0.96" />
+  </Style>
+  <Style Selector="Button.cta-primary:pressed">
+    <Setter Property="RenderTransform" Value="scale(0.975)" />
+  </Style>
+
+  <!-- Secondary Glass Command Button -->
+  <Style Selector="Button.cta-glass">
+    <Setter Property="Background" Value="#CC171321" />
+    <Setter Property="Foreground" Value="{StaticResource IvoryLontarBrush}" />
+    <Setter Property="BorderBrush" Value="#48F2B705" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Padding" Value="16,10" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="CubicEaseOut" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+        <BrushTransition Property="Background" Duration="0:0:0.2" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.cta-glass:pointerover">
+    <Setter Property="Background" Value="#EE251E35" />
+    <Setter Property="BorderBrush" Value="{StaticResource GarudaGoldBrush}" />
+    <Setter Property="RenderTransform" Value="translate(4px, 0px)" />
+  </Style>
+  <Style Selector="Button.cta-glass:pressed">
+    <Setter Property="RenderTransform" Value="scale(0.985)" />
+  </Style>
+
+  <!-- Compact Pill Button -->
+  <Style Selector="Button.pill">
+    <Setter Property="Background" Value="#B8171321" />
+    <Setter Property="Foreground" Value="{StaticResource IvoryLontarBrush}" />
+    <Setter Property="BorderBrush" Value="#45FFFFFF" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="14,6" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.pill:pointerover">
+    <Setter Property="BorderBrush" Value="{StaticResource GarudaGoldBrush}" />
+    <Setter Property="Background" Value="#E0251E35" />
+  </Style>
+
+  <!-- Map Waypoint Pin -->
+  <Style Selector="Button.map-pin">
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.map-pin:pointerover">
+    <Setter Property="RenderTransform" Value="scale(1.12)" />
+  </Style>
+</Styles>

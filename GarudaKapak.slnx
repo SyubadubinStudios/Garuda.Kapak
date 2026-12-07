@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GarudaKapak.Core/GarudaKapak.Core.csproj" />
+    <Project Path="src/GarudaKapak.Desktop/GarudaKapak.Desktop.csproj" />
+    <Project Path="src/GarudaKapak.Tests/GarudaKapak.Tests.csproj" />
+  </Folder>
+</Solution>

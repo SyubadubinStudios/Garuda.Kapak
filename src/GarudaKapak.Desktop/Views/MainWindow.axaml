@@ -1,0 +1,720 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:blitz="using:Blitz.Net.Avalonia"
+        x:Class="GarudaKapak.Desktop.Views.MainWindow"
+        Title="Garuda Kapak: Legenda Nusantara — Syubadubin Studios"
+        Width="1366" Height="788"
+        MinWidth="1120" MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="#0B090E">
+
+  <Grid x:Name="RootGrid" Background="#0B090E">
+
+    <!-- ================================================================ -->
+    <!-- 0. LIVE BLITZ.NET GAME VIEWPORT (Gameplay & Side-Scroll Credits) -->
+    <!-- ================================================================ -->
+    <Grid x:Name="GameViewportLayer" IsVisible="False" Background="#0B090E">
+      <blitz:BlitzView x:Name="GameBlitzView"
+                       ScaleMode="Fit"
+                       IsRunning="False"
+                       Focusable="True" />
+    </Grid>
+
+    <!-- ================================================================ -->
+    <!-- 1. TITLE SCREEN (Editorial Split + Full-Bleed Rodin Key Art)     -->
+    <!-- ================================================================ -->
+    <Grid x:Name="TitlePanel" IsVisible="True">
+      <Image x:Name="TitleBackdropImage" Stretch="UniformToFill" Opacity="0.92" />
+
+      <!-- Atmospheric Editorial Gradient Veil -->
+      <Border>
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Offset="0.0" Color="#F40B090E" />
+            <GradientStop Offset="0.46" Color="#CC120D1B" />
+            <GradientStop Offset="0.78" Color="#44120D1B" />
+            <GradientStop Offset="1.0" Color="#AA0B090E" />
+          </LinearGradientBrush>
+        </Border.Background>
+      </Border>
+      <Border>
+        <Border.Background>
+          <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+            <GradientStop Offset="0.0" Color="#880B090E" />
+            <GradientStop Offset="0.3" Color="#000B090E" />
+            <GradientStop Offset="0.82" Color="#440B090E" />
+            <GradientStop Offset="1.0" Color="#EE0B090E" />
+          </LinearGradientBrush>
+        </Border.Background>
+      </Border>
+
+      <!-- Top Floating Island Utility Bar -->
+      <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="28,22"
+              Background="#CC151120" BorderBrush="#48F2B705" BorderThickness="1"
+              CornerRadius="999" Padding="8,5">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button x:Name="BtnLangToggle" Classes="pill" Content="ID / EN" Click="OnToggleLanguage" />
+          <Button x:Name="BtnAudioToggle" Classes="pill" Content="🔊 Audio" Click="OnToggleMute" />
+          <Button x:Name="BtnTitleCreditsQuick" Classes="pill" Content="★ Credits" Click="OnOpenCredits" />
+        </StackPanel>
+      </Border>
+
+      <!-- Editorial Left Command Column -->
+      <Grid Margin="52,44,52,36" ColumnDefinitions="510,*">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="18">
+          <!-- Eyebrow Crest -->
+          <Border Classes="eyebrow" HorizontalAlignment="Left">
+            <TextBlock x:Name="TxtTitleEyebrow"
+                       Text="SYUBADUBIN STUDIOS · ARIANA MISCHA FADHILA"
+                       FontFamily="{StaticResource MonoFont}" FontSize="11"
+                       FontWeight="Bold" Foreground="{StaticResource GarudaGoldBrush}"
+                       LetterSpacing="1.6" />
+          </Border>
+
+          <!-- Monumental Title Stack -->
+          <StackPanel Spacing="4">
+            <TextBlock Text="GARUDA KAPAK"
+                       FontFamily="{StaticResource DisplayFont}"
+                       FontSize="54" FontWeight="Black"
+                       Foreground="{StaticResource GoldShimmerBrush}"
+                       LetterSpacing="2" />
+            <TextBlock Text="LEGENDA NUSANTARA"
+                       FontFamily="{StaticResource UiFont}"
+                       FontSize="22" FontWeight="Bold"
+                       Foreground="{StaticResource IvoryLontarBrush}"
+                       LetterSpacing="6" />
+          </StackPanel>
+
+          <TextBlock x:Name="TxtTitleTagline"
+                     Text="Ketika legenda Nusantara bangkit dan kegelapan menguasai negeri, lima pendekar tak terduga menjadi harapan terakhir Indonesia."
+                     FontFamily="{StaticResource UiFont}" FontSize="14"
+                     Foreground="{StaticResource MutedSandBrush}"
+                     TextWrapping="Wrap" LineHeight="21" MaxWidth="460" />
+
+          <!-- Double-Bezel Command Console -->
+          <Border Classes="bezel-outer" Margin="0,6,0,0">
+            <Border Classes="bezel-inner" Padding="14">
+              <StackPanel Spacing="9">
+                <!-- Primary CTA with Button-in-Button Trailing Icon -->
+                <Button x:Name="BtnStartStory" Classes="cta-primary" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch" Click="OnStartStoryIntro">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock x:Name="TxtBtnStartStory" Grid.Column="0" VerticalAlignment="Center"
+                               Text="MULAI CERITA &amp; ANIMASI PROLOG" FontSize="15" FontWeight="Bold" />
+                    <Border Grid.Column="1" Width="30" Height="30" CornerRadius="999" Background="#280B090E">
+                      <TextBlock Text="▶" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 FontSize="12" Foreground="#0B090E" />
+                    </Border>
+                  </Grid>
+                </Button>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                  <Button x:Name="BtnQuickPlay" Grid.Column="0" Classes="cta-glass" HorizontalAlignment="Stretch"
+                          Click="OnOpenHeroSelect">
+                    <TextBlock x:Name="TxtBtnHeroMode" Text="⚔  Pilih Pendekar &amp; Mode" />
+                  </Button>
+                  <Button x:Name="BtnStageMap" Grid.Column="1" Classes="cta-glass" HorizontalAlignment="Stretch"
+                          Click="OnOpenStageMap">
+                    <TextBlock x:Name="TxtBtnStageMap" Text="🗺  Peta Nusantara (11)" />
+                  </Button>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                  <Button x:Name="BtnUpgrades" Grid.Column="0" Classes="cta-glass" HorizontalAlignment="Stretch"
+                          Click="OnOpenUpgrades">
+                    <TextBlock x:Name="TxtBtnUpgrades" Text="🔥  Pusaka &amp; Upgrade RPG" />
+                  </Button>
+                  <Button x:Name="BtnBestiary" Grid.Column="1" Classes="cta-glass" HorizontalAlignment="Stretch"
+                          Click="OnOpenBestiary">
+                    <TextBlock x:Name="TxtBtnBestiary" Text="📜  Ensiklopedia Nusantara" />
+                  </Button>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                  <Button x:Name="BtnCoopLobby" Grid.Column="0" Classes="cta-glass" HorizontalAlignment="Stretch"
+                          Click="OnOpenCoopLobby">
+                    <TextBlock x:Name="TxtBtnCoop" Text="🛡  Co-op 4P (LAN / Skuad)" />
+                  </Button>
+                  <Button x:Name="BtnCredits" Grid.Column="1" Classes="cta-glass" HorizontalAlignment="Stretch"
+                          Click="OnOpenCredits">
+                    <TextBlock x:Name="TxtBtnCredits" Text="🎬  Kredit Side-Scrolling" />
+                  </Button>
+                </Grid>
+              </StackPanel>
+            </Border>
+          </Border>
+        </StackPanel>
+
+        <!-- Right Bottom Live Studio & Tech Pill -->
+        <Border Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                Classes="bezel-outer">
+          <Border Classes="bezel-inner" Padding="14,10">
+            <StackPanel Spacing="3">
+              <TextBlock x:Name="TxtStudioBadge"
+                         Text="Dibuat oleh Ariana Mischa Fadhila dari Syubadubin Studios"
+                         FontFamily="{StaticResource UiFont}" FontWeight="Bold" FontSize="13"
+                         Foreground="{StaticResource GarudaGoldBrush}" />
+              <TextBlock Text=".NET 10 · Avalonia UI · Blitz.Net Engine · 60-120 FPS · ECS · OpenAL Audio"
+                         FontFamily="{StaticResource MonoFont}" FontSize="11"
+                         Foreground="{StaticResource MutedSandBrush}" />
+            </StackPanel>
+          </Border>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <!-- ================================================================ -->
+    <!-- 2. ANIMATED OPENING STORY CINEMATIC                              -->
+    <!-- ================================================================ -->
+    <Grid x:Name="StoryCinemaPanel" IsVisible="False" Background="#050408">
+      <!-- Animated Ken Burns Image Layer -->
+      <Image x:Name="StoryArtImage" Stretch="UniformToFill" RenderTransformOrigin="0.5,0.5" />
+
+      <!-- Cinematic Vignette & 2.35:1 Letterbox Bars -->
+      <Border VerticalAlignment="Top" Height="78" Background="#F007050A" BorderBrush="#55F2B705" BorderThickness="0,0,0,1">
+        <Grid Margin="36,0" ColumnDefinitions="*,Auto">
+          <StackPanel VerticalAlignment="Center" Spacing="2">
+            <TextBlock x:Name="TxtStoryChapter" Text="PROLOG · BABAK I"
+                       FontFamily="{StaticResource MonoFont}" FontSize="11"
+                       Foreground="{StaticResource GarudaGoldBrush}" LetterSpacing="2" />
+            <TextBlock x:Name="TxtStoryHeadline" Text="RETAKAN ANTARA DUA ALAM"
+                       FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="Bold"
+                       Foreground="{StaticResource IvoryLontarBrush}" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="pill" VerticalAlignment="Center"
+                  x:Name="BtnSkipStory" Content="Lewati Prolog ⏭" Click="OnSkipStory" />
+        </Grid>
+      </Border>
+
+      <Border VerticalAlignment="Bottom" MinHeight="146" Background="#F207050A"
+              BorderBrush="#66F2B705" BorderThickness="0,1.5,0,0" Padding="42,20">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
+          <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="10">
+            <TextBlock x:Name="TxtStoryNarration"
+                       FontFamily="{StaticResource UiFont}" FontSize="17" LineHeight="26"
+                       Foreground="{StaticResource IvoryLontarBrush}" TextWrapping="Wrap" />
+            <StackPanel x:Name="StoryDotsPanel" Orientation="Horizontal" Spacing="8" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="cta-primary" VerticalAlignment="Center" Click="OnNextStorySlide">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock x:Name="TxtStoryNext" Text="LANJUT" VerticalAlignment="Center" />
+              <Border Width="28" Height="28" CornerRadius="999" Background="#280B090E">
+                <TextBlock Text="▶" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0B090E" />
+              </Border>
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ================================================================ -->
+    <!-- 3. HERO, SQUAD & GAME MODE SELECT (Asymmetrical Split)           -->
+    <!-- ================================================================ -->
+    <Grid x:Name="HeroSelectPanel" IsVisible="False" Background="#0B090E">
+      <Image x:Name="HeroSelectBg" Stretch="UniformToFill" Opacity="0.18" />
+
+      <Grid Margin="36,24" RowDefinitions="Auto,*,Auto" RowSpacing="16">
+        <!-- Header Bar -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+          <Button Classes="pill" Content="← Menu" Click="OnBackToTitle" />
+          <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+            <TextBlock x:Name="TxtHeroSelectHeader" Text="PILIH PENDEKAR, SKUAD &amp; MODE"
+                       FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="Bold"
+                       Foreground="{StaticResource GarudaGoldBrush}" HorizontalAlignment="Center" />
+            <TextBlock x:Name="TxtHeroSelectSub" Text="5 Pahlawan Nusantara · Hingga 4 Pemain Co-op Skuad · 5 Mode Permainan"
+                       FontFamily="{StaticResource UiFont}" FontSize="12"
+                       Foreground="{StaticResource MutedSandBrush}" HorizontalAlignment="Center" />
+          </StackPanel>
+          <Border Grid.Column="2" Classes="eyebrow" VerticalAlignment="Center">
+            <TextBlock x:Name="TxtHeroGoldBadge" Text="🪙 350 Emas"
+                       FontFamily="{StaticResource MonoFont}" FontSize="12"
+                       Foreground="{StaticResource GarudaGoldBrush}" />
+          </Border>
+        </Grid>
+
+        <!-- Main Asymmetrical Split -->
+        <Grid Grid.Row="1" ColumnDefinitions="1.25*,1*" ColumnSpacing="20">
+          <!-- Left: Hero Showcase Double-Bezel Card -->
+          <Border Grid.Column="0" Classes="bezel-outer">
+            <Border Classes="bezel-inner" Padding="20">
+              <Grid ColumnDefinitions="260,*" ColumnSpacing="20">
+                <!-- Portrait Frame -->
+                <Border Grid.Column="0" CornerRadius="14" ClipToBounds="True"
+                        BorderBrush="{StaticResource GarudaGoldBrush}" BorderThickness="1.5"
+                        Background="#120E1A">
+                  <Grid>
+                    <Image x:Name="ImgSelectedHero" Stretch="UniformToFill" />
+                    <Border VerticalAlignment="Bottom" Background="#D80B090E" Padding="12,8">
+                      <StackPanel>
+                        <TextBlock x:Name="TxtHeroRole" Text="Balanced Warrior"
+                                   FontFamily="{StaticResource MonoFont}" FontSize="11"
+                                   Foreground="{StaticResource NusantaraJadeBrush}" />
+                        <TextBlock x:Name="TxtHeroWeapon" Text="Kampak Naga 212"
+                                   FontFamily="{StaticResource UiFont}" FontSize="13" FontWeight="Bold"
+                                   Foreground="{StaticResource GarudaGoldBrush}" />
+                      </StackPanel>
+                    </Border>
+                  </Grid>
+                </Border>
+
+                <!-- Hero Stats, Lore & Jurus Movelist -->
+                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                  <StackPanel Spacing="12">
+                    <StackPanel Spacing="2">
+                      <TextBlock x:Name="TxtHeroName" Text="Wiro Sableng"
+                                 FontFamily="{StaticResource DisplayFont}" FontSize="30" FontWeight="Black"
+                                 Foreground="{StaticResource IvoryLontarBrush}" />
+                      <TextBlock x:Name="TxtHeroTitle" Text="Pendekar Kapak Maut Naga Geni 212"
+                                 FontFamily="{StaticResource UiFont}" FontSize="13"
+                                 Foreground="{StaticResource GarudaGoldBrush}" />
+                    </StackPanel>
+
+                    <TextBlock x:Name="TxtHeroLore" TextWrapping="Wrap" FontSize="12.5" LineHeight="18"
+                               Foreground="{StaticResource MutedSandBrush}" />
+
+                    <!-- Stat Telemetry Bars -->
+                    <Border Background="#1D172B" CornerRadius="10" Padding="12">
+                      <StackPanel Spacing="6" x:Name="HeroStatsPanel" />
+                    </Border>
+
+                    <!-- Passive & Jurus List -->
+                    <TextBlock x:Name="TxtHeroSkillsHeading" Text="JURUS &amp; ULTIMATE"
+                               FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="Bold"
+                               Foreground="{StaticResource GarudaGoldBrush}" LetterSpacing="1.5" />
+                    <StackPanel x:Name="HeroSkillsPanel" Spacing="6" />
+                  </StackPanel>
+                </ScrollViewer>
+              </Grid>
+            </Border>
+          </Border>
+
+          <!-- Right: 5-Hero Roster + AI Squad + Game Mode Picker -->
+          <StackPanel Grid.Column="1" Spacing="14">
+            <Border Classes="bezel-outer">
+              <Border Classes="bezel-inner" Padding="14">
+                <StackPanel Spacing="10">
+                  <TextBlock x:Name="TxtRosterLabel" Text="LIMA PENDEKAR UTAMA"
+                             FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="Bold"
+                             Foreground="{StaticResource GarudaGoldBrush}" LetterSpacing="1.4" />
+                  <UniformGrid x:Name="HeroRosterGrid" Columns="5" HorizontalAlignment="Stretch" />
+                </StackPanel>
+              </Border>
+            </Border>
+
+            <Border Classes="bezel-outer">
+              <Border Classes="bezel-inner" Padding="14">
+                <StackPanel Spacing="10">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock x:Name="TxtSquadLabel" Text="SKUAD CO-OP (HINGGA 4 PENDEKAR)"
+                               FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="Bold"
+                               Foreground="{StaticResource NusantaraJadeBrush}" LetterSpacing="1.4" />
+                    <TextBlock x:Name="TxtSquadCount" Grid.Column="1" Text="2 / 4 Aktif"
+                               FontFamily="{StaticResource MonoFont}" FontSize="11"
+                               Foreground="{StaticResource IvoryLontarBrush}" />
+                  </Grid>
+                  <WrapPanel x:Name="SquadSelectorPanel" Orientation="Horizontal" />
+                </StackPanel>
+              </Border>
+            </Border>
+
+            <Border Classes="bezel-outer">
+              <Border Classes="bezel-inner" Padding="14">
+                <StackPanel Spacing="8">
+                  <TextBlock x:Name="TxtModeLabel" Text="MODE PERMAINAN"
+                             FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="Bold"
+                             Foreground="{StaticResource MerapiEmberBrush}" LetterSpacing="1.4" />
+                  <WrapPanel x:Name="ModeButtonsPanel" Orientation="Horizontal" />
+                  <TextBlock x:Name="TxtSelectedModeDesc" FontSize="12" TextWrapping="Wrap"
+                             Foreground="{StaticResource MutedSandBrush}" Margin="0,4,0,0" />
+                </StackPanel>
+              </Border>
+            </Border>
+          </StackPanel>
+        </Grid>
+
+        <!-- Footer CTA -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+          <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource MonoFont}" FontSize="11.5"
+                     Foreground="{StaticResource MutedSandBrush}"
+                     Text="Kontrol: WASD Gerak · J Ringan · K Berat · L/Space Lompat/Air · U/I/O/P Jurus · E Mount/Grab · Shift Parry · Q Team · R Ultimate" />
+          <Button Grid.Column="1" Classes="cta-glass" Content="🗺  Peta Stage" Click="OnOpenStageMap" />
+          <Button Grid.Column="2" Classes="cta-primary" Click="OnLaunchBattleFromHeroSelect">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock x:Name="TxtLaunchFight" Text="TERJUN KE MEDAN LAGA!" VerticalAlignment="Center" />
+              <Border Width="28" Height="28" CornerRadius="999" Background="#280B090E">
+                <TextBlock Text="⚔" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0B090E" />
+              </Border>
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Grid>
+    </Grid>
+
+    <!-- ================================================================ -->
+    <!-- 4. INTERACTIVE NUSANTARA ARCHIPELAGO STAGE MAP (10 + Secret)     -->
+    <!-- ================================================================ -->
+    <Grid x:Name="StageMapPanel" IsVisible="False" Background="#0B090E">
+      <Grid Margin="34,22" RowDefinitions="Auto,*,Auto" RowSpacing="16">
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+          <Button Classes="pill" Content="← Kembali" Click="OnBackToTitle" />
+          <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+            <TextBlock x:Name="TxtMapHeading" Text="PETA KEPULAUAN NUSANTARA"
+                       FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="Bold"
+                       Foreground="{StaticResource GarudaGoldBrush}" HorizontalAlignment="Center" />
+            <TextBlock x:Name="TxtMapSub" Text="10 Stage Utama + 1 Secret Stage Kahyangan Garuda"
+                       FontFamily="{StaticResource UiFont}" FontSize="12"
+                       Foreground="{StaticResource MutedSandBrush}" HorizontalAlignment="Center" />
+          </StackPanel>
+          <Button Grid.Column="2" Classes="pill" Content="⚔ Pilih Pendekar" Click="OnOpenHeroSelect" />
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="1.55*,1*" ColumnSpacing="18">
+          <!-- Left: Hand-Painted Rodin Nusantara Archipelago Map + Glowing Route Pins -->
+          <Border Grid.Column="0" Classes="bezel-outer">
+            <Border Classes="bezel-inner" Padding="0" ClipToBounds="True">
+              <Viewbox Stretch="Uniform">
+                <Grid Width="780" Height="520" Background="#09101C">
+                  <Image x:Name="ImgNusantaraMap" Stretch="Fill" />
+                  <Border Background="#180B090E" />
+                  <Canvas x:Name="ArchipelagoMapCanvas" Width="780" Height="520" />
+                </Grid>
+              </Viewbox>
+            </Border>
+          </Border>
+
+          <!-- Right: Selected Stage Dossier -->
+          <Border Grid.Column="1" Classes="bezel-outer">
+            <Border Classes="bezel-inner" Padding="18">
+              <Grid RowDefinitions="175,*,Auto" RowSpacing="12">
+                <Border Grid.Row="0" CornerRadius="12" ClipToBounds="True" BorderBrush="#66F2B705" BorderThickness="1">
+                  <Grid>
+                    <Image x:Name="ImgStagePreview" Stretch="UniformToFill" />
+                    <Border VerticalAlignment="Top" HorizontalAlignment="Left" Margin="10"
+                            Background="#CC0B090E" CornerRadius="999" Padding="10,4">
+                      <TextBlock x:Name="TxtStageNumberPill" Text="STAGE 01"
+                                 FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="Bold"
+                                 Foreground="{StaticResource GarudaGoldBrush}" />
+                    </Border>
+                  </Grid>
+                </Border>
+
+                <ScrollViewer Grid.Row="1">
+                  <StackPanel Spacing="10">
+                    <TextBlock x:Name="TxtStageName" Text="Kampung Kumuh Jakarta"
+                               FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="Bold"
+                               Foreground="{StaticResource IvoryLontarBrush}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="TxtStageRegion" Text="DKI Jakarta · Senja Hujan"
+                               FontFamily="{StaticResource MonoFont}" FontSize="12"
+                               Foreground="{StaticResource GarudaGoldBrush}" />
+                    <TextBlock x:Name="TxtStageStory" TextWrapping="Wrap" FontSize="13" LineHeight="20"
+                               Foreground="{StaticResource MutedSandBrush}" />
+                    <Border Background="#1B1528" CornerRadius="10" Padding="12">
+                      <StackPanel Spacing="5">
+                        <TextBlock x:Name="TxtStageBossInfo" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource MerapiEmberBrush}" />
+                        <TextBlock x:Name="TxtStageMountInfo" FontSize="12.5" Foreground="{StaticResource NusantaraJadeBrush}" />
+                        <TextBlock x:Name="TxtStageWeatherInfo" FontSize="12" Foreground="{StaticResource IvoryLontarBrush}" />
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </ScrollViewer>
+
+                <Button Grid.Row="2" Classes="cta-primary" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch" Click="OnLaunchStageFromMap">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock x:Name="TxtStageLaunchBtn" Grid.Column="0" VerticalAlignment="Center"
+                               Text="MULAI STAGE INI!" FontSize="15" FontWeight="Bold" />
+                    <Border Grid.Column="1" Width="30" Height="30" CornerRadius="999" Background="#280B090E">
+                      <TextBlock Text="▶" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0B090E" />
+                    </Border>
+                  </Grid>
+                </Button>
+              </Grid>
+            </Border>
+          </Border>
+        </Grid>
+
+        <TextBlock Grid.Row="2" HorizontalAlignment="Center" FontFamily="{StaticResource MonoFont}" FontSize="11"
+                   Foreground="{StaticResource MutedSandBrush}"
+                   Text="★ Klik pin lokasi mana saja di peta Nusantara — termasuk Stage 10 Istana Kegelapan &amp; Stage 11 Secret Stage Kahyangan Garuda!" />
+      </Grid>
+    </Grid>
+
+    <!-- ================================================================ -->
+    <!-- 5. RPG PUSAKA ARMORY & UPGRADES                                  -->
+    <!-- ================================================================ -->
+    <Grid x:Name="UpgradesPanel" IsVisible="False" Background="#0B090E">
+      <Grid Margin="36,24" RowDefinitions="Auto,*" RowSpacing="18">
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+          <Button Classes="pill" Content="← Menu" Click="OnBackToTitle" />
+          <TextBlock Grid.Column="1" HorizontalAlignment="Center" Text="PUSAKA &amp; UPGRADE RPG PENDEKAR"
+                     FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="Bold"
+                     Foreground="{StaticResource GarudaGoldBrush}" />
+          <Border Grid.Column="2" Classes="eyebrow">
+            <TextBlock x:Name="TxtUpgradeGold" Text="🪙 350 Emas" FontFamily="{StaticResource MonoFont}"
+                       FontSize="13" Foreground="{StaticResource GarudaGoldBrush}" />
+          </Border>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="260,*" ColumnSpacing="20">
+          <Border Grid.Column="0" Classes="bezel-outer">
+            <Border Classes="bezel-inner" Padding="12">
+              <StackPanel x:Name="UpgradeHeroList" Spacing="8" />
+            </Border>
+          </Border>
+          <Border Grid.Column="1" Classes="bezel-outer">
+            <Border Classes="bezel-inner" Padding="24">
+              <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="16">
+                  <Border Width="88" Height="88" CornerRadius="14" ClipToBounds="True" BorderBrush="{StaticResource GarudaGoldBrush}" BorderThickness="1.5">
+                    <Image x:Name="ImgUpgradeHero" Stretch="UniformToFill" />
+                  </Border>
+                  <StackPanel VerticalAlignment="Center" Spacing="4">
+                    <TextBlock x:Name="TxtUpgradeHeroName" FontFamily="{StaticResource DisplayFont}" FontSize="28" FontWeight="Bold" Foreground="{StaticResource IvoryLontarBrush}" />
+                    <TextBlock x:Name="TxtUpgradeHeroLevel" FontFamily="{StaticResource MonoFont}" FontSize="13" Foreground="{StaticResource NusantaraJadeBrush}" />
+                    <TextBlock x:Name="TxtUpgradeFeedback" FontSize="12" Foreground="{StaticResource GarudaGoldBrush}" />
+                  </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Row="1" x:Name="UpgradeRowsPanel" Spacing="12" />
+                <TextBlock Grid.Row="2" FontSize="12" Foreground="{StaticResource MutedSandBrush}"
+                           Text="Semua progres Level, Skill Point, dan Emas tersimpan otomatis ke profil RPG lokal." />
+              </Grid>
+            </Border>
+          </Border>
+        </Grid>
+      </Grid>
+    </Grid>
+
+    <!-- ================================================================ -->
+    <!-- 6. ENSIKLOPEDIA / BESTIARY NUSANTARA                             -->
+    <!-- ================================================================ -->
+    <Grid x:Name="BestiaryPanel" IsVisible="False" Background="#0B090E">
+      <Grid Margin="36,24" RowDefinitions="Auto,Auto,*" RowSpacing="14">
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+          <Button Classes="pill" Content="← Menu" Click="OnBackToTitle" />
+          <TextBlock Grid.Column="1" HorizontalAlignment="Center" Text="ENSIKLOPEDIA LEGENDA NUSANTARA"
+                     FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="Bold"
+                     Foreground="{StaticResource GarudaGoldBrush}" />
+          <TextBlock Grid.Column="2" VerticalAlignment="Center" FontFamily="{StaticResource MonoFont}" FontSize="11"
+                     Foreground="{StaticResource MutedSandBrush}" Text="Syubadubin Lore Codex" />
+        </Grid>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+          <Button Classes="pill" Content="⚔ 5 Pendekar" Click="OnBestiaryTabHeroes" />
+          <Button Classes="pill" Content="🐉 6 Mount Tunggangan" Click="OnBestiaryTabMounts" />
+          <Button Classes="pill" Content="👻 Makhluk Gaib (7)" Click="OnBestiaryTabGaib" />
+          <Button Classes="pill" Content="🦅 Mitologi (5)" Click="OnBestiaryTabMitologi" />
+          <Button Classes="pill" Content="🏍 Musuh Modern &amp; Boss (8)" Click="OnBestiaryTabModern" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="2">
+          <WrapPanel x:Name="BestiaryCardsPanel" Orientation="Horizontal" HorizontalAlignment="Center" />
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+
+    <!-- ================================================================ -->
+    <!-- 7. 4-PLAYER CO-OP LAN / SQUAD LOBBY                              -->
+    <!-- ================================================================ -->
+    <Grid x:Name="CoopLobbyPanel" IsVisible="False" Background="#0B090E">
+      <Grid Margin="48,28" RowDefinitions="Auto,*" RowSpacing="18">
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
+          <Button Classes="pill" Content="← Menu" Click="OnBackToTitle" />
+          <TextBlock Grid.Column="1" HorizontalAlignment="Center" Text="CO-OP 4 PEMAIN (UDP LAN / SKUAD AI)"
+                     FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="Bold"
+                     Foreground="{StaticResource GarudaGoldBrush}" />
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="22">
+          <Border Grid.Column="0" Classes="bezel-outer">
+            <Border Classes="bezel-inner" Padding="22">
+              <StackPanel Spacing="14">
+                <TextBlock Text="JARINGAN BLITZ.NET UDP MULTIPLAYER" FontFamily="{StaticResource MonoFont}"
+                           FontSize="12" FontWeight="Bold" Foreground="{StaticResource GarudaGoldBrush}" />
+                <TextBlock Text="Nama Pendekar:" FontSize="12" Foreground="{StaticResource MutedSandBrush}" />
+                <TextBox x:Name="TxtCoopName" Text="PendekarNusantara" />
+                <Grid ColumnDefinitions="*,110" ColumnSpacing="10">
+                  <StackPanel Grid.Column="0" Spacing="4">
+                    <TextBlock Text="Host IP (untuk Join):" FontSize="12" Foreground="{StaticResource MutedSandBrush}" />
+                    <TextBox x:Name="TxtCoopHostIp" Text="127.0.0.1" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Text="UDP Port:" FontSize="12" Foreground="{StaticResource MutedSandBrush}" />
+                    <TextBox x:Name="TxtCoopPort" Text="7777" />
+                  </StackPanel>
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+                  <Button Classes="cta-primary" Content="⚡ Host Room 4P" Click="OnHostCoop" />
+                  <Button Classes="cta-glass" Content="🔗 Join Room" Click="OnJoinCoop" />
+                  <Button Classes="pill" Content="Stop" Click="OnStopCoop" />
+                </StackPanel>
+
+                <Border Background="#1B1528" CornerRadius="10" Padding="12">
+                  <TextBlock x:Name="TxtCoopStatus" Text="Offline · AI Squad Ready (hingga 4 pendekar)"
+                             FontFamily="{StaticResource MonoFont}" FontSize="12"
+                             Foreground="{StaticResource NusantaraJadeBrush}" TextWrapping="Wrap" />
+                </Border>
+              </StackPanel>
+            </Border>
+          </Border>
+
+          <Border Grid.Column="1" Classes="bezel-outer">
+            <Border Classes="bezel-inner" Padding="22">
+              <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+                <TextBlock Grid.Row="0" Text="DAFTAR SKUAD CO-OP (4 SLOT)" FontFamily="{StaticResource MonoFont}"
+                           FontSize="12" FontWeight="Bold" Foreground="{StaticResource NusantaraJadeBrush}" />
+                <StackPanel Grid.Row="1" x:Name="CoopRosterPanel" Spacing="8" />
+                <Button Grid.Row="2" Classes="cta-primary" HorizontalAlignment="Stretch"
+                        Content="⚔  MULAI MISI CO-OP 4 PEMAIN!" Click="OnLaunchCoopBattle" />
+              </Grid>
+            </Border>
+          </Border>
+        </Grid>
+      </Grid>
+    </Grid>
+
+    <!-- ================================================================ -->
+    <!-- 8. LIVE COMBAT HUD OVERLAY (Transparent, Zero Input Interference)-->
+    <!-- ================================================================ -->
+    <Grid x:Name="CombatHudLayer" IsVisible="False" IsHitTestVisible="False" Margin="18,14">
+      <!-- Top Row: Left Squad Bars | Center Boss Bar | Right Style Rank & Telemetry -->
+      <Grid VerticalAlignment="Top" ColumnDefinitions="340,*,280">
+        <!-- Squad Bars -->
+        <StackPanel Grid.Column="0" x:Name="HudSquadPanel" Spacing="6" />
+
+        <!-- Boss Multi-Phase Health Gauge -->
+        <Border Grid.Column="1" x:Name="HudBossContainer" IsVisible="False"
+                HorizontalAlignment="Center" VerticalAlignment="Top" Width="540"
+                Background="#DD140C14" BorderBrush="{StaticResource MerapiEmberBrush}"
+                BorderThickness="1.5" CornerRadius="12" Padding="14,8">
+          <StackPanel Spacing="5">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <TextBlock x:Name="TxtHudBossName" Text="MAHARAJA KALA NAGA"
+                         FontFamily="{StaticResource DisplayFont}" FontSize="13.5" FontWeight="Bold"
+                         Foreground="{StaticResource GarudaGoldBrush}" TextTrimming="CharacterEllipsis" />
+              <TextBlock x:Name="TxtHudBossPhase" Grid.Column="1" Text="FASE 1 / 3"
+                         FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="Bold"
+                         Foreground="{StaticResource MerapiEmberBrush}" VerticalAlignment="Center" />
+            </Grid>
+            <Grid Height="12" Background="#28000000">
+              <Border x:Name="BarHudBossHp" HorizontalAlignment="Left" Background="{StaticResource EmberGradientBrush}" CornerRadius="4" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- Stylish Rank, Combo & FPS Telemetry -->
+        <Border Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Top"
+                Background="#CC130F1D" BorderBrush="#55F2B705" BorderThickness="1"
+                CornerRadius="14" Padding="12,8" MinWidth="230">
+          <StackPanel Spacing="3">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock x:Name="TxtHudStyleRank" Text="D · PEMULA"
+                         FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="Black"
+                         Foreground="{StaticResource GarudaGoldBrush}" />
+              <TextBlock x:Name="TxtHudFps" Grid.Column="1" Text="60 FPS"
+                         FontFamily="{StaticResource MonoFont}" FontSize="11"
+                         Foreground="{StaticResource NusantaraJadeBrush}" VerticalAlignment="Center" />
+            </Grid>
+            <TextBlock x:Name="TxtHudCombo" Text="0 HITS · SCORE 0"
+                       FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="Bold"
+                       Foreground="{StaticResource IvoryLontarBrush}" />
+            <TextBlock x:Name="TxtHudStageMeta" Text="STAGE 1 · WAVE 1/3"
+                       FontFamily="{StaticResource MonoFont}" FontSize="10.5"
+                       Foreground="{StaticResource MutedSandBrush}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Dynamic Event Notification Banner -->
+      <Border x:Name="HudBannerBorder" IsVisible="False"
+              HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,84,0,0"
+              Background="#E0140E1E" BorderBrush="{StaticResource GarudaGoldBrush}"
+              BorderThickness="1.2" CornerRadius="999" Padding="20,6">
+        <TextBlock x:Name="TxtHudBanner" FontFamily="{StaticResource UiFont}" FontSize="14" FontWeight="Bold"
+                   Foreground="{StaticResource GarudaGoldBrush}" />
+      </Border>
+
+      <!-- Bottom Compact Skill & Control Legend Bar -->
+      <Border VerticalAlignment="Bottom" HorizontalAlignment="Center"
+              Background="#C80E0B16" BorderBrush="#38F2B705" BorderThickness="1"
+              CornerRadius="999" Padding="18,6">
+        <StackPanel Orientation="Horizontal" Spacing="14">
+          <TextBlock x:Name="TxtHudSkillsBar"
+                     FontFamily="{StaticResource MonoFont}" FontSize="11"
+                     Foreground="{StaticResource IvoryLontarBrush}"
+                     Text="[J] Light  [K] Heavy  [L/Space] Air  [U/I/O/P] Jurus  [E] Mount/Grab  [Shift] Dash/Parry  [Q] Team  [R] ULTIMATE  [ESC] Pause" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ================================================================ -->
+    <!-- 9. IN-GAME INTERACTIVE MODALS (Cutscene, Relic Draft, Pause)     -->
+    <!-- ================================================================ -->
+    <!-- 9A. Story / Boss Intro / Boss Transformation Dialogue Overlay -->
+    <Grid x:Name="InGameCutsceneOverlay" IsVisible="False" Background="#B007050A">
+      <Border VerticalAlignment="Center" HorizontalAlignment="Center" Width="820" Classes="bezel-outer">
+        <Border Classes="bezel-inner" Padding="0" ClipToBounds="True">
+          <Grid RowDefinitions="240,Auto">
+            <Image x:Name="ImgCutsceneArt" Grid.Row="0" Stretch="UniformToFill" />
+            <Border Grid.Row="0" VerticalAlignment="Bottom" Height="90">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                  <GradientStop Offset="0" Color="#00151120" />
+                  <GradientStop Offset="1" Color="#FF151120" />
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+            <StackPanel Grid.Row="1" Margin="24,14,24,22" Spacing="10">
+              <TextBlock x:Name="TxtCutsceneSpeaker" FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="Bold"
+                         Foreground="{StaticResource MerapiEmberBrush}" LetterSpacing="1.6" />
+              <TextBlock x:Name="TxtCutsceneTitle" FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="Bold"
+                         Foreground="{StaticResource GarudaGoldBrush}" />
+              <TextBlock x:Name="TxtCutsceneMessage" FontSize="15" LineHeight="22"
+                         Foreground="{StaticResource IvoryLontarBrush}" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,8,0,0">
+                <Button x:Name="BtnCutsceneSecondary" IsVisible="False" Classes="cta-glass" Content="Menu Utama" Click="OnReturnFromGameToMenu" />
+                <Button x:Name="BtnCutscenePrimary" Classes="cta-primary" Content="LANJUTKAN ▶" Click="OnCutscenePrimaryAction" />
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Border>
+    </Grid>
+
+    <!-- 9B. Roguelike Expedition 3-Card Relic Draft -->
+    <Grid x:Name="RelicDraftOverlay" IsVisible="False" Background="#CC07050A">
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="18" MaxWidth="920">
+        <TextBlock HorizontalAlignment="Center" Text="PILIH 1 PUSAKA NUSANTARA (ROGUELIKE BOON)"
+                   FontFamily="{StaticResource DisplayFont}" FontSize="28" FontWeight="Bold"
+                   Foreground="{StaticResource GarudaGoldBrush}" />
+        <UniformGrid x:Name="RelicChoicesGrid" Columns="3" HorizontalAlignment="Center" />
+      </StackPanel>
+    </Grid>
+
+    <!-- 9C. Pause & Graphics/Audio Settings Overlay -->
+    <Grid x:Name="PauseOverlay" IsVisible="False" Background="#B807050A">
+      <Border VerticalAlignment="Center" HorizontalAlignment="Center" Width="460" Classes="bezel-outer">
+        <Border Classes="bezel-inner" Padding="24">
+          <StackPanel Spacing="12">
+            <TextBlock Text="JEDA &amp; PENGATURAN" HorizontalAlignment="Center"
+                       FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="Bold"
+                       Foreground="{StaticResource GarudaGoldBrush}" />
+            <CheckBox x:Name="ChkLighting" Content="2D Dynamic Lighting &amp; Shadows (Blitz.Net)" IsChecked="True" IsCheckedChanged="OnGraphicsSettingChanged" />
+            <CheckBox x:Name="ChkPostFx" Content="HDR Bloom, Vignette &amp; Color Grading" IsChecked="True" IsCheckedChanged="OnGraphicsSettingChanged" />
+            <CheckBox x:Name="ChkScanlines" Content="Retro Arcade CRT Scanlines" IsChecked="False" IsCheckedChanged="OnGraphicsSettingChanged" />
+            <Button Classes="cta-primary" HorizontalAlignment="Stretch" Content="▶  LANJUTKAN PERTEMPURAN" Click="OnResumeGame" />
+            <Button Classes="cta-glass" HorizontalAlignment="Stretch" Content="↻  Ulangi Stage" Click="OnRestartStage" />
+            <Button Classes="cta-glass" HorizontalAlignment="Stretch" Content="🌐  Ganti Bahasa (ID / EN)" Click="OnToggleLanguage" />
+            <Button Classes="cta-glass" HorizontalAlignment="Stretch" Content="🎬  Kredit Side-Scrolling" Click="OnOpenCredits" />
+            <Button Classes="cta-glass" HorizontalAlignment="Stretch" Content="⌂  Kembali ke Menu Utama" Click="OnReturnFromGameToMenu" />
+          </StackPanel>
+        </Border>
+      </Border>
+    </Grid>
+
+    <!-- 10. Floating Return Button During Live Side-Scrolling Credits -->
+    <Button x:Name="BtnExitCredits" IsVisible="False"
+            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="24,14"
+            Classes="pill" Content="← Kembali ke Menu (ESC)" Click="OnBackToTitle" />
+  </Grid>
+</Window>

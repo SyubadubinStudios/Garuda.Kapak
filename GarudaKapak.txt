@@ -1,0 +1,20 @@
+Name: Garuda Kapak - Legenda Nusantara
+
+Deskripsi: Game Beat 'em Up / Hack & Slash Side Scrolling. Terinspirasi oleh Golden Axe, Cadillac & Dinosaurs, Dungeons & Dragons: Shadow over Mystara, Streets of Rage 4, dan Dragon's Crown.
+
+Features
+---
+Desain dan Fitur bisa lihat di file @solution-design.md
+
+---
+Notes:
+- Dibangun dengan .NET 10 + Avalonia UI + Blitz.Net (https://github.com/DotNetVibeCoderz/Vibe_Graphics/tree/main/Blitz.Net) tersedia nuget-nya
+- Optimasi kode dengan best practice, best performance dan efisiensi memory
+- Dokumentasi yang lengkap, jelas, mudah dengan dua Bahasa (English dan Bahasa Indonesia)
+- Tambahkan screenshot-nya ke readme dan docs
+- Tambahkan info pada dokumentasi dan aplikasi: Dibuat oleh Ariana Mischa Fadhila dari Syubadubin Studios (side scrolling credit)  
+- PLAN.md untuk roadmap pengembangan, dan Progress.md untuk tracking development
+- UI UX-nya yang keren dan professional dibantu dengan skill 'frontend-design', animasi, vfx yang hidup dan kaya 
+- Untuk generate game asset, Image dan 2D Art bisa dibantu Rodin MCP (gpt image flare)
+- kembangkan lagi ide game-nya yang kreatif dan keren
+- saat opening atau di dalam game-nya ada animasi ceritanya

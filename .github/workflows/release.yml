@@ -1,0 +1,96 @@
+name: Build & Release Multi-Platform Installers
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet test GarudaKapak.slnx -c Release
+
+  build-windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publish win-x64 self-contained
+        run: dotnet publish src/GarudaKapak.Desktop/GarudaKapak.Desktop.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist/publish/win-x64
+      - name: Build Inno Setup Windows Installer (.exe)
+        run: iscc installer/GarudaKapak.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: dist/releases/*.exe
+
+  build-linux:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publish linux-x64 self-contained
+        run: |
+          mkdir -p dist/pkg-linux/app dist/releases
+          dotnet publish src/GarudaKapak.Desktop/GarudaKapak.Desktop.csproj -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist/pkg-linux/app
+          cp installer/install-linux.sh installer/uninstall-linux.sh dist/pkg-linux/
+          chmod +x dist/pkg-linux/*.sh dist/pkg-linux/app/GarudaKapak.Desktop
+          tar -czf dist/releases/GarudaKapak-${GITHUB_REF_NAME:-v1.0.0}-linux-x64.tar.gz -C dist/pkg-linux .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-installer
+          path: dist/releases/*.tar.gz
+
+  build-macos:
+    needs: test
+    strategy:
+      matrix:
+        rid: [osx-arm64, osx-x64]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Package macOS .app bundle & DMG
+        run: |
+          mkdir -p "dist/pkg-${{ matrix.rid }}/Garuda Kapak.app/Contents/MacOS" dist/releases
+          dotnet publish src/GarudaKapak.Desktop/GarudaKapak.Desktop.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o "dist/pkg-${{ matrix.rid }}/Garuda Kapak.app/Contents/MacOS"
+          cp installer/Info.plist "dist/pkg-${{ matrix.rid }}/Garuda Kapak.app/Contents/Info.plist"
+          cp installer/install-macos.sh "dist/pkg-${{ matrix.rid }}/"
+          chmod +x "dist/pkg-${{ matrix.rid }}/install-macos.sh" "dist/pkg-${{ matrix.rid }}/Garuda Kapak.app/Contents/MacOS/GarudaKapak.Desktop"
+          hdiutil create -volname "Garuda Kapak" -srcfolder "dist/pkg-${{ matrix.rid }}" -ov -format UDZO "dist/releases/GarudaKapak-${GITHUB_REF_NAME:-v1.0.0}-${{ matrix.rid }}.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.rid }}-installer
+          path: dist/releases/*.dmg
+
+  attach-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-windows, build-linux, build-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: all-artifacts
+          merge-multiple: true
+      - name: Upload native installers (.exe & .dmg) to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${GITHUB_REF_NAME}" all-artifacts/* --repo "${GITHUB_REPOSITORY}" --clobber || true
