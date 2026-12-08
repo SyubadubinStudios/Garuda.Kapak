@@ -29,13 +29,18 @@ GarudaKapak.slnx
 
 `GarudaKapakGame` renders at a crisp `800×450` HD internal widescreen framebuffer scaled cleanly to desktop resolutions via `BlitzView` (`ScaleMode.Fit`, straight premultiplied RGBA `memcpy` into Avalonia's compositor):
 
-1. **Painted Parallax & Seamless 2.5D Road Layers**: Cached Rodin MCP panoramas (`bg_jakarta`, `bg_pasarmalam`, `bg_jungle`, `bg_borobudur`, `bg_ocean`, `bg_kuburan`, `bg_palace`) scrolling at `0.24×` camera speed paired with 4 hand-painted seamless 2.5D biome roads (`road_jakarta`, `road_temple`, `road_nature`, `road_volcano`) scrolling at `1.0×` speed.
-2. **100% Rodin Transparent Keyframe Sprites & `KeyframeAnimator`**: All 5 heroes, 3-phase Maharaja Kala Naga, all 19 enemies, all 6 mounts, 4 friendly Nusantara NPCs (*Abang Bakso*, *Mbah Guru*, *Mbok Jamu*, *Warga Pelajar*), street props, and food pickups are packed into foot-baseline-aligned transparent sprite strips driven by `Blitz.Net.Animation.Keyframe<float>` + `Ease` squash/stretch/lean/bounce curves and grounded with flattened soft-ellipse shadows.
-3. **Layered Additive VFX & Dynamic Weather**: Tapered luminous plasma weapon slash ribbons, 4-point anime hit-impact starburst flares, crackling electric/volcanic lightning bolts, real hero-sprite dash afterimages, ground dust puffs, `ParticleSystem2D` SIMD spark/fire emitters (4,096 capacity each), rain with puddle splash rings, fireflies, lanterns, and foreground depth embers.
+1. **Organic Seamless Parallax & 2.5D Road Layers (*Efros-Freeman Minimum-Error Quilting*)**: All 7 Rodin MCP panoramas (`bg_jakarta`, `bg_pasarmalam`, `bg_jungle`, `bg_borobudur`, `bg_ocean`, `bg_kuburan`, `bg_palace`) scroll at `0.24×` paired with 4 biome 2.5D roads (`road_jakarta`, `road_temple`, `road_nature`, `road_volcano`) scrolling at `1.0×` — mathematically seamless with zero join seams and zero bilateral mirror symmetry.
+2. **Manifest-Driven `aldegad/sprite-gen` Multi-Frame Atlases (`SpriteAtlasManifest` + `KeyframeAnimator`)**:
+   - **5 Heroes**: identity-locked 6-frame run cycles with soft-alpha unmix and `manifest.json` (`frame_layout` + native FPS).
+   - **7 Unified 6-Frame Mounted Hero Atlases**: anatomically seated riders gripping reins/stirrups integrated directly with full 6-frame galloping, striding, and wingbeat mount cycles.
+   - **6 Two-Row Enemy Atlases (`walk/ride` 6f + `attack` 4f)**: including *Geng Motor* (spinning tires + wheelie boost + dedicated motorcycle physics in `CombatSimulation`), unclipped volcanic *Maharaja Kala Naga*, *Preman*, *Genderuwo*, bound-ankle hopping *Pocong*, and *Mafia*.
+3. **Layered Additive VFX, Unclipped Volumetric Dragon Fire & Dynamic Weather**: Live 28-segment volumetric magma fire breath streaming directly from *Maharaja Kala Naga*'s roaring jaws (never clipped by sprite bounds), tapered plasma slash ribbons, 4-point anime starburst flares, lightning bolts, 6-frame hero dash afterimages, motorcycle exhaust & road dust puffs, `ParticleSystem2D` SIMD spark/fire emitters (4,096 capacity each), rain puddle ripples, fireflies, lanterns, and foreground depth embers.
 4. **2D Dynamic Lighting (`LightingSystem`)**: Real-time `Downscale = 3` HDR lightmap with dynamic point lights attached to heroes, bosses, and stage lanterns.
 5. **Post-Processing (`PostProcessor`)**: `BloomEffect`, `VignetteEffect`, `ColorGradeEffect`, and optional retro arcade `ScanlineEffect` — all toggleable live in the Pause menu.
 
-![Live 120 FPS Gameplay HUD](../screenshots/ui_gameplay_hud.png)
+| Live 120 FPS Gameplay HUD & Unclipped Dragon Fire | Unified Mounted Combat vs Wheelie Geng Motor |
+|---|---|
+| ![Live 120 FPS Gameplay HUD](../screenshots/ui_gameplay_hud.png) | ![Mounted Combat](../screenshots/gameplay_mounted_combat.png) |
 
 ## 3. Performance & Memory Best Practices
 

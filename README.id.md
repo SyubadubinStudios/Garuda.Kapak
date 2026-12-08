@@ -42,13 +42,23 @@ Terinspirasi dari game arcade klasik legendaris: *Golden Axe*, *Cadillacs and Di
 |---|---|
 | ![Peta Stage](docs/screenshots/ui_stage_map.png) | ![Gameplay HUD](docs/screenshots/ui_gameplay_hud.png) |
 
-| Wayang Ultimate Cut-In (Sumpah Nusantara) | Pertarungan Jakarta + Hujan Dinamis & Mount |
+| Wayang Ultimate Cut-In (Sumpah Nusantara) | Pertarungan Jakarta + Hujan Dinamis & Geng Motor |
 |---|---|
 | ![Wayang Ultimate](docs/screenshots/gameplay_wayang_ultimate.png) | ![Pertempuran Jakarta](docs/screenshots/gameplay_jakarta.png) |
 
-| Pawai Kredit Side-Scrolling Nusantara | Pertempuran Gunung Meletus Kala Naga |
+| Pertarungan Berkuda Menyatu vs Geng Motor | Pertempuran Gunung Meletus & Api Volumetrik Kala Naga |
 |---|---|
-| ![Kredit Side-Scrolling](docs/screenshots/gameplay_credits.png) | ![Boss Kala Naga](docs/screenshots/gameplay_kalanaga_boss.png) |
+| ![Pertarungan Berkuda](docs/screenshots/gameplay_mounted_combat.png) | ![Boss Kala Naga](docs/screenshots/gameplay_kalanaga_boss.png) |
+
+| Pawai Kredit Side-Scrolling Nusantara (6-Frame Mount & Lari) |
+|---|
+| ![Kredit Side-Scrolling](docs/screenshots/gameplay_credits.png) |
+
+### Pratinjau Animasi Sprite 6-Frame (`aldegad/sprite-gen`)
+
+| Wiro Sableng (Lari 6f) | Gaban (Lari 6f) | Wiro + Kuda Sandelwood (6f) | Wiro + Garuda Muda (6f) | Geng Motor (Wheelie 4f) | Kala Naga (Naga Utuh 6f) |
+|---|---|---|---|---|---|
+| ![Wiro Run](docs/screenshots/animations/hero_wiro_run.gif) | ![Gaban Run](docs/screenshots/animations/hero_gaban_run.gif) | ![Wiro Kuda](docs/screenshots/animations/mounted_wiro_kuda.gif) | ![Wiro Garuda](docs/screenshots/animations/mounted_wiro_garuda.gif) | ![Geng Motor](docs/screenshots/animations/enemy_gengmotor_attack.gif) | ![Kala Naga](docs/screenshots/animations/enemy_kalanaga_dragon_idle.gif) |
 
 ---
 

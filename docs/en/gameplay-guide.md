@@ -16,11 +16,15 @@
 - **Team Combo (`Q`)**: Unleash a synchronized multi-hero shockwave strike when fighting alongside companions.
 - **Wayang Ultimate Combo (`R`)**: At 100% Garuda Gauge, trigger the backlit **Wayang Shadow-Theater Cut-In** for a devastating arena-wide finisher!
 
+![Jakarta Combat](../screenshots/gameplay_jakarta.png)
+
 ![Wayang Ultimate Cut-In](../screenshots/gameplay_wayang_ultimate.png)
 
 ## 2. Mount System (6 Nusantara Mounts)
 
-When a mount enters the battlefield, walk next to the `[E]` prompt and press `E` to ride or dismount. Mounts absorb incoming hits first, increase speed (or hover above hazards!), and unlock unique mount attacks:
+When a mount enters the battlefield, walk next to the `[E]` prompt and press `E` to ride or dismount. Signature hero–mount pairs use **unified 6-frame animated atlases** (anatomical saddle straddle + full galloping/flying motion), absorb incoming hits first, boost movement speed (or hover above hazards!), and unlock unique mount attacks:
+
+![Mounted Combat Showcase](../screenshots/gameplay_mounted_combat.png)
 
 | Mount | Specialty | Signature Mount Attack |
 |---|---|---|
@@ -42,7 +46,9 @@ Smash **Gerobak Bakso**, **Warung Pecel**, **Peti Pusaka**, and explosive **Tong
 
 1. **Story Campaign**: 10 Main Stages + Secret Stage 11 (*Kahyangan Garuda*) with opening prologue, pre-stage story scenes, boss intros, 3-phase Maharaja Kala Naga transformation, and Side-Scrolling Credits!
 2. **Survival Arena**: Endless waves with dynamic weather and random mounts.
-3. **Boss Rush**: Fight 7 iconic bosses consecutively culminating in Maharaja Kala Naga.
+3. **Boss Rush**: Fight 7 iconic bosses consecutively culminating in 3-Phase Maharaja Kala Naga.
+
+![Maharaja Kala Naga Phase 3 Boss](../screenshots/gameplay_kalanaga_boss.png)
 4. **Roguelike Expedition Mode**: After each cleared wave, choose **1 of 3 Nusantara Pusaka Relics** (*Keris Empu Gandring*, *Mustika Merah Delima*, *Segel Petir 212*, *Bara Merapi Abadi*, etc.) to build explosive synergies!
 5. **New Game Plus (NG+)**: Replay with leveled heroes and forged upgrades against Golden-Aura empowered enemies.
 6. **4-Player Co-op**: Assemble up to 4 heroes via AI Squad companions OR host/join a real **UDP LAN Co-op room** (default port `7777`) powered by `Blitz.Net.Networking`!

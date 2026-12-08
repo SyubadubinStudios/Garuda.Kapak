@@ -42,13 +42,23 @@ Inspired by classic arcade legends: *Golden Axe*, *Cadillacs and Dinosaurs*, *Du
 |---|---|
 | ![Stage Map](docs/screenshots/ui_stage_map.png) | ![Gameplay HUD](docs/screenshots/ui_gameplay_hud.png) |
 
-| Wayang Shadow-Theater Ultimate Cut-In | Jakarta Rainy Dusk Combat + Mounts |
+| Wayang Shadow-Theater Ultimate Cut-In | Jakarta Rainy Dusk Combat & Geng Motor |
 |---|---|
 | ![Wayang Ultimate](docs/screenshots/gameplay_wayang_ultimate.png) | ![Jakarta Combat](docs/screenshots/gameplay_jakarta.png) |
 
-| Side-Scrolling Arcade Credits Parade | Maharaja Kala Naga Volcanic Battle |
+| Unified 6-Frame Mounted Combat vs Wheelie Geng Motor | Maharaja Kala Naga Phase 3 + Volumetric Dragon Fire |
 |---|---|
-| ![Side-Scrolling Credits](docs/screenshots/gameplay_credits.png) | ![Kala Naga Boss](docs/screenshots/gameplay_kalanaga_boss.png) |
+| ![Mounted Combat](docs/screenshots/gameplay_mounted_combat.png) | ![Kala Naga Boss](docs/screenshots/gameplay_kalanaga_boss.png) |
+
+| Side-Scrolling Arcade Credits Parade (6-Frame Unified Mounts & Run) |
+|---|
+| ![Side-Scrolling Credits](docs/screenshots/gameplay_credits.png) |
+
+### Live 6-Frame Sprite Animation Showcase (`aldegad/sprite-gen`)
+
+| Wiro Sableng (6f Run) | Gaban (6f Run) | Wiro + Kuda Sandelwood (6f) | Wiro + Garuda Muda (6f) | Geng Motor (4f Wheelie) | Kala Naga (6f Unclipped) |
+|---|---|---|---|---|---|
+| ![Wiro Run](docs/screenshots/animations/hero_wiro_run.gif) | ![Gaban Run](docs/screenshots/animations/hero_gaban_run.gif) | ![Wiro Kuda](docs/screenshots/animations/mounted_wiro_kuda.gif) | ![Wiro Garuda](docs/screenshots/animations/mounted_wiro_garuda.gif) | ![Geng Motor](docs/screenshots/animations/enemy_gengmotor_attack.gif) | ![Kala Naga](docs/screenshots/animations/enemy_kalanaga_dragon_idle.gif) |
 
 ---
 

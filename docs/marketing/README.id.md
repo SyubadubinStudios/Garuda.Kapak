@@ -43,15 +43,15 @@ Seluruh tangkapan layar berikut diambil langsung dari aplikasi desktop **Garuda 
 
 ### 1. Pertarungan Senja Hujan di Kampung Kumuh Jakarta (Stage 01)
 ![Gameplay Jakarta](../screenshots/gameplay_jakarta.png)
-> **Keterangan**: Skuad Co-op 4 pahlawan (*Wiro Sableng*, *Joni STM*, *Gaban*, dan *Habib Sorban*) berlari mulus dengan siklus animasi lari 4-frame menghadapi *Preman*, *Geng Motor* bermotor api proporsional, *Pocong* melompat, dan raksasa *Genderuwo* di atas aspal basah Jakarta yang memantulkan cahaya neon tanpa garis batas scrolling. Terlihat riak tetesan hujan di jalan, pita tebasan plasma emas, NPC *Abang Bakso* yang bersorak di trotoar, mount *Kuda Sandelwood*, serta properti *Gerobak Bakso* yang bisa dihancurkan!
+> **Keterangan**: Skuad Co-op 4 pahlawan (*Wiro Sableng*, *Joni STM*, *Gaban*, dan *Habib Sorban*) berlari mulus dengan **siklus animasi lari 6-frame `sprite-gen`** menghadapi *Preman*, *Geng Motor* yang melaju dengan *wheelie boost* & semburan knalpot, *Pocong* melompat dengan kaki terikat, dan raksasa *Genderuwo* di atas aspal basah Jakarta tanpa garis batas scrolling. Terlihat riak tetesan hujan di jalan, pita tebasan plasma emas, NPC *Abang Bakso* yang bersorak di trotoar, mount *Kuda Sandelwood*, serta *Gerobak Bakso* yang bisa dihancurkan!
 
-### 2. Aksi Pertarungan Berkuda & Tunggangan Legendaris (Mounted Combat)
+### 2. Aksi Pertarungan Berkuda & Tunggangan Legendaris Menyatu (6-Frame Mounted Combat)
 ![Pertarungan Berkuda](../screenshots/gameplay_mounted_combat.png)
-> **Keterangan**: *Wiro Sableng* menunggangi **Kuda Sandelwood** dengan posisi duduk pelana khusus sambil menebaskan *Kapak Naga Geni 212* berhadapan langsung dengan **Geng Motor** berukuran realistis, *Preman*, dan *Genderuwo*, sementara **Kerbau Raksasa** siap ditunggangi (`[E]`) di sisi kiri!
+> **Keterangan**: *Wiro Sableng* menunggangi **Kuda Sandelwood** menggunakan **atlas menyatu 6-frame** (kaki duduk anatomis di sanggurdi, kuda berderap penuh) sambil menebaskan *Kapak Naga Geni 212* berhadapan langsung dengan **Geng Motor** (atlas berkendara 6-frame + serangan *wheelie*), *Preman*, dan *Genderuwo*, sementara **Kerbau Raksasa** siap ditunggangi (`[E]`) di sisi kiri!
 
-### 3. Final Boss: Maharaja Kala Naga Fase 3 — Naga + Gunung Meletus & Live HUD
+### 3. Final Boss: Maharaja Kala Naga Fase 3 — Naga Vulkanik Utuh, Api Volumetrik & Live HUD
 ![Live HUD vs Maharaja Kala Naga](../screenshots/ui_gameplay_hud.png)
-> **Keterangan**: Di dalam *Istana Kegelapan* (Stage 10), **Maharaja Kala Naga** bertransformasi ke **Fase 3: Naga + Gunung Meletus**, menyemburkan api magma di atas jembatan batu vulkanik yang retak! HUD Avalonia *Double-Bezel* menampilkan 3 hero skuad aktif, bar HP Boss multi-fase, peringkat gaya (*Style Rank*), notifikasi mount **Garuda Muda**, serta NPC *Mbah Guru* dengan tongkat lentera emas.
+> **Keterangan**: Di dalam *Istana Kegelapan* (Stage 10), **Maharaja Kala Naga** tampil dalam atlas naga vulkanik 6-frame utuh tanpa sayap maupun api terpotong, menyemburkan **api magma volumetrik dinamis 28-segmen** langsung dari rahangnya ke lantai lava! HUD Avalonia *Double-Bezel* menampilkan 3 hero skuad aktif, bar HP Boss multi-fase, peringkat gaya (*Style Rank*), notifikasi mount **Garuda Muda**, serta NPC *Mbah Guru* dengan tongkat lentera emas.
 
 ### 4. Fitur Ikonik: Cut-In Ultimate Wayang (Sumpah Nusantara)
 ![Cut-In Ultimate Wayang](../screenshots/gameplay_wayang_ultimate.png)
@@ -71,7 +71,13 @@ Seluruh tangkapan layar berikut diambil langsung dari aplikasi desktop **Garuda 
 | Pilih Pendekar, Skuad 4P & 5 Mode | Pawai Kredit Side-Scrolling Nusantara |
 |---|---|
 | ![Pilih Hero](../screenshots/ui_hero_select.png) | ![Kredit Side-Scrolling](../screenshots/gameplay_credits.png) |
-| *Lihat statistik, pasif, jurus andalan, susun skuad hingga 4 pahlawan, dan pilih mode Story, Survival, Boss Rush, Ekspedisi Roguelike, atau NG+.* | *Kelima pendekar menunggangi mount legendaris melintasi jalan pedesaan Nusantara dalam pawai kredit side-scrolling untuk **Ariana Mischa Fadhila — Syubadubin Studios**.* |
+| *Lihat statistik, pasif, jurus andalan, susun skuad hingga 4 pahlawan, dan pilih mode Story, Survival, Boss Rush, Ekspedisi Roguelike, atau NG+.* | *Kelima pendekar menunggangi mount legendaris menyatu 6-frame melintasi jalan pedesaan Nusantara tanpa garis batas scrolling dalam pawai kredit untuk **Ariana Mischa Fadhila — Syubadubin Studios**.* |
+
+### 8. Sorotan GIF Animasi Sprite 6-Frame (`aldegad/sprite-gen`)
+
+| Wiro Sableng (Lari 6f) | Wiro + Kuda (6f) | Wiro + Garuda (6f) | Joni + Komodo (6f) | Geng Motor (Wheelie 4f) | Kala Naga (Roar 4f) |
+|---|---|---|---|---|---|
+| ![Wiro Run](../screenshots/animations/hero_wiro_run.gif) | ![Wiro Kuda](../screenshots/animations/mounted_wiro_kuda.gif) | ![Wiro Garuda](../screenshots/animations/mounted_wiro_garuda.gif) | ![Joni Komodo](../screenshots/animations/mounted_joni_komodo.gif) | ![Geng Motor](../screenshots/animations/enemy_gengmotor_attack.gif) | ![Kala Naga](../screenshots/animations/enemy_kalanaga_dragon_attack.gif) |
 
 ---
 

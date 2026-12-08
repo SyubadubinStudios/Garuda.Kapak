@@ -16,11 +16,15 @@
 - **Team Combo (`Q`)**: Serbuan kompak seluruh skuad yang memicu gelombang kejut serentak.
 - **Ultimate Combo Wayang (`R`)**: Saat Gauge Garuda mencapai 100%, aktifkan **Cut-In Wayang Sumpah Nusantara** yang menyapu bersih musuh satu layar!
 
+![Pertarungan Jakarta](../screenshots/gameplay_jakarta.png)
+
 ![Cut-In Ultimate Wayang](../screenshots/gameplay_wayang_ultimate.png)
 
 ## 2. Sistem Mount Tunggangan (6 Mount Nusantara)
 
-Saat mount muncul di arena, dekati penanda `[E]` lalu tekan `E` untuk naik atau turun. Mount menyerap serangan musuh terlebih dahulu, meningkatkan kecepatan gerak (atau melayang!), dan memiliki jurus tunggangan khusus:
+Saat mount muncul di arena, dekati penanda `[E]` lalu tekan `E` untuk naik atau turun. Setiap pasangan hero–mount utama memiliki **atlas animasi menyatu 6-frame** (kaki duduk di sanggurdi + derap/kepakan penuh), menyerap serangan musuh terlebih dahulu, meningkatkan kecepatan gerak (atau melayang!), dan memiliki jurus tunggangan khusus:
+
+![Pertarungan Berkuda & Mount](../screenshots/gameplay_mounted_combat.png)
 
 | Mount | Keunggulan | Serangan Khas |
 |---|---|---|
@@ -42,7 +46,9 @@ Hancurkan **Gerobak Bakso**, **Warung Pecel**, **Peti Pusaka**, dan **Tong Minya
 
 1. **Mode Cerita Nusantara**: 10 Stage Utama + Secret Stage 11 (*Kahyangan Garuda*) lengkap dengan prolog animasi, dialog pra-stage, transformasi 3 Fase Maharaja Kala Naga, dan Kredit Side-Scrolling!
 2. **Arena Bertahan Hidup (Survival)**: Gelombang musuh tanpa akhir dengan cuaca dinamis dan mount acak.
-3. **Serbuan Boss (Boss Rush)**: Bertarung melawan 7 boss legendaris berturut-turut hingga Maharaja Kala Naga.
+3. **Serbuan Boss (Boss Rush)**: Bertarung melawan 7 boss legendaris berturut-turut hingga Maharaja Kala Naga Fase 3.
+
+![Pertempuran Boss Maharaja Kala Naga](../screenshots/gameplay_kalanaga_boss.png)
 4. **Ekspedisi Roguelike**: Setelah tiap gelombang selesai, pilih **1 dari 3 Pusaka Nusantara** (*Keris Empu Gandring*, *Mustika Merah Delima*, *Segel Petir 212*, *Bara Merapi Abadi*, dll.) untuk merakit kombo luar biasa!
 5. **New Game Plus (NG+)**: Main ulang bersama hero berlevel tinggi melawan musuh beraura emas yang jauh lebih tangguh.
 6. **Co-op 4 Pemain**: Bentuk skuad hingga 4 pahlawan dengan Skuad AI ATAU buat/gabung ruang **UDP LAN Co-op** (port default `7777`) berbasis `Blitz.Net.Networking`!
