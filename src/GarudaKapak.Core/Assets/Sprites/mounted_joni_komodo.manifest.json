@@ -1,0 +1,134 @@
+{
+  "characterId": "mounted_joni_komodo",
+  "engine": "component-row",
+  "game_input": "sprite-sheet-alpha.png",
+  "degraded_static_fallback": false,
+  "curation_applied": false,
+  "frame_variant": "pixel",
+  "sprite_sheet_alpha": "sprite-sheet-alpha.png",
+  "sprite_sheet_alpha_report": "sprite-sheet-alpha.report.json",
+  "base_image": "base-source.png",
+  "cell": {
+    "shape": "rect",
+    "width": 320,
+    "height": 192,
+    "safe_margin_x": 30,
+    "safe_margin_y": 18
+  },
+  "chroma_key": {
+    "name": "magenta",
+    "hex": "#FF00FF",
+    "rgb": [
+      255,
+      0,
+      255
+    ],
+    "selection": "auto",
+    "score": 223.65,
+    "min_subject_distance": 206.48,
+    "background": {
+      "mode": "transparent",
+      "opaque_border_fraction": 0.0,
+      "subject_pixels": 3393
+    },
+    "candidates": [
+      {
+        "name": "magenta",
+        "hex": "#FF00FF",
+        "score": 223.65,
+        "min_subject_distance": 206.48,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "green",
+        "hex": "#00FF00",
+        "score": 183.55,
+        "min_subject_distance": 106.3,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "cyan",
+        "hex": "#00FFFF",
+        "score": 222.47,
+        "min_subject_distance": 208.12,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "blue",
+        "hex": "#004DFF",
+        "score": 158.11,
+        "min_subject_distance": 145.51,
+        "clears_erase_radius": true
+      }
+    ],
+    "selection_reason": "highest 1st-percentile subject distance among the 4 candidate(s) clearing the 96 erase radius"
+  },
+  "animation": {
+    "cellWidth": 320,
+    "cellHeight": 192,
+    "columns": 6,
+    "rows": {
+      "ride": {
+        "row": 0,
+        "frames": 6,
+        "fps": 10,
+        "durations_ms": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100
+        ],
+        "loop": true,
+        "frame_variant": "pixel"
+      }
+    }
+  },
+  "frame_layout": {
+    "sheetWidth": 1920,
+    "sheetHeight": 192,
+    "cellWidth": 320,
+    "cellHeight": 192,
+    "rows": {
+      "ride": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 192
+        },
+        {
+          "x": 320,
+          "y": 0,
+          "w": 320,
+          "h": 192
+        },
+        {
+          "x": 640,
+          "y": 0,
+          "w": 320,
+          "h": 192
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "w": 320,
+          "h": 192
+        },
+        {
+          "x": 1280,
+          "y": 0,
+          "w": 320,
+          "h": 192
+        },
+        {
+          "x": 1600,
+          "y": 0,
+          "w": 320,
+          "h": 192
+        }
+      ]
+    }
+  }
+}

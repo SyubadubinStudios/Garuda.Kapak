@@ -134,21 +134,21 @@ public static class KeyframeAnimator
         return action switch
         {
             FighterAction.Walk => new KeyframePose(
-                FrameIndex: ((int)(animTime * 9.2f)) % 4,
-                ScaleX: WalkScaleX.Evaluate(animTime),
-                ScaleY: WalkScaleY.Evaluate(animTime),
-                Rotation: WalkLean.Evaluate(animTime) * facing,
+                FrameIndex: ((int)(animTime * 10.0f)) % 6,
+                ScaleX: 1.0f + MathF.Sin(animTime * 10.0f) * 0.012f,
+                ScaleY: 1.0f - MathF.Sin(animTime * 10.0f) * 0.012f,
+                Rotation: 0.015f * facing,
                 OffsetX: 0f,
-                OffsetY: WalkOffsetY.Evaluate(animTime),
+                OffsetY: 0f,
                 UseRunStrip: true),
 
             FighterAction.Dash => new KeyframePose(
-                FrameIndex: ((int)(animTime * 14f)) % 4,
-                ScaleX: 1.14f,
-                ScaleY: 0.90f,
-                Rotation: 0.16f * facing,
-                OffsetX: 5f * facing,
-                OffsetY: -3f,
+                FrameIndex: ((int)(animTime * 15.0f)) % 6,
+                ScaleX: 1.06f,
+                ScaleY: 0.96f,
+                Rotation: 0.08f * facing,
+                OffsetX: 4f * facing,
+                OffsetY: -1.5f,
                 UseRunStrip: true),
 
             FighterAction.Jump => new KeyframePose(
@@ -216,6 +216,17 @@ public static class KeyframeAnimator
         float norm = actionDuration > 0.001f ? Math.Clamp(1f - actionTimer / actionDuration, 0f, 1f) : 0f;
         float floatBob = isFloating ? MathF.Sin(animTime * 4.2f) * 6f : 0f;
 
+        // Geng Motor rides a real motorcycle: smooth suspension micro-vibration ONLY — ZERO pedestrian walking bob!
+        if (id == EnemyId.GengMotor)
+        {
+            float engineVib = MathF.Sin(animTime * 42f) * 0.65f;
+            if (action == FighterAction.LightAttack1)
+                return new KeyframePose(0, 1.02f, 1.0f, 0f, 3f * facing, engineVib);
+            if (action is FighterAction.Hurt or FighterAction.Launched or FighterAction.Knockdown)
+                return new KeyframePose(0, 0.96f, 1.02f, -0.09f * facing, -4f * facing, 0f);
+            return new KeyframePose(0, 1.0f, 1.0f, 0f, 0f, engineVib);
+        }
+
         if (action == FighterAction.LightAttack1)
         {
             return new KeyframePose(
@@ -236,14 +247,6 @@ public static class KeyframeAnimator
                 Rotation: HurtRot.Evaluate(norm) * facing,
                 OffsetX: -5f * facing,
                 OffsetY: floatBob);
-        }
-
-        // Geng Motor motorcycle vibrates smoothly on its suspension & tilts into charge!
-        if (id == EnemyId.GengMotor)
-        {
-            float engineVib = MathF.Sin(animTime * 36f) * 1.1f;
-            float wheelie = action == FighterAction.Walk ? -0.055f * facing : 0f;
-            return new KeyframePose(0, 1.0f, 1.0f + MathF.Sin(animTime * 36f) * 0.015f, wheelie, 0f, engineVib);
         }
 
         if (action == FighterAction.Walk)

@@ -1596,6 +1596,27 @@ public sealed class CombatSimulation
         if (st.Action == FighterAction.LightAttack1)
         {
             st.ActionTimer -= dt;
+            // Geng Motor performs a roaring high-speed wheelie ram charge instead of stopping on foot!
+            if (ec.EnemyId == EnemyId.GengMotor)
+            {
+                vel.Vx = tr.Facing * vit.MoveSpeed * 1.55f;
+                vel.Vz *= MathF.Max(0f, 1f - dt * 6f);
+                if (((int)(ElapsedTime * 35f)) % 2 == 0)
+                {
+                    DustPuffs.Add(new DustPuffVfx
+                    {
+                        X = tr.X - tr.Facing * 34f,
+                        Z = tr.Z + 2f,
+                        Y = 8f,
+                        Vx = -tr.Facing * 65f,
+                        Vy = 18f,
+                        Size = 6.5f,
+                        Life = 0.24f,
+                        MaxLife = 0.24f,
+                        Color = new Color(255, 140, 35, 195)
+                    });
+                }
+            }
             if (!st.AttackHitApplied && st.ActionTimer <= st.ActionDuration * 0.45f)
             {
                 st.AttackHitApplied = true;
@@ -1603,6 +1624,48 @@ public sealed class CombatSimulation
             }
             if (st.ActionTimer <= 0f) st.Action = FighterAction.Idle;
             Apply25DPhysics(ref tr, ref vel, dt, clampCamera: false, hoverHeight: def.IsFloating ? 24f : 0f);
+            return;
+        }
+
+        // Authentic Motorcycle Physics & Drive-By AI for Geng Motor (never walks like a pedestrian!)
+        if (ec.EnemyId == EnemyId.GengMotor)
+        {
+            float targetVx = MathF.Sign(dx == 0f ? -1f : dx) * vit.MoveSpeed * 1.25f;
+            float targetVz = Math.Clamp(dz * 2.2f, -vit.MoveSpeed * 0.52f, vit.MoveSpeed * 0.52f);
+            // Smooth motorcycle throttle/steering inertia rather than instant foot stop-and-go
+            vel.Vx += (targetVx - vel.Vx) * MathF.Min(1f, dt * 4.5f);
+            vel.Vz += (targetVz - vel.Vz) * MathF.Min(1f, dt * 4.0f);
+            tr.Facing = vel.Vx >= 0f ? 1 : -1;
+            st.Action = FighterAction.Walk; // Drives motorcycle ride animation track
+
+            // Subtle exhaust smoke & road spray trailing behind rear tire
+            if (((int)(st.AnimTime * 22f)) % 3 == 0 && MathF.Abs(vel.Vx) > 25f)
+            {
+                DustPuffs.Add(new DustPuffVfx
+                {
+                    X = tr.X - tr.Facing * 32f,
+                    Z = tr.Z + 2f,
+                    Y = 6f,
+                    Vx = -tr.Facing * 38f,
+                    Vy = 12f,
+                    Size = 4.8f,
+                    Life = 0.22f,
+                    MaxLife = 0.22f,
+                    Color = new Color(185, 175, 165, 120)
+                });
+            }
+
+            if (ec.AttackCooldown <= 0f && MathF.Abs(dx) <= def.AttackRange + 46f && MathF.Abs(dz) <= 32f)
+            {
+                st.Action = FighterAction.LightAttack1;
+                st.ActionDuration = 0.48f;
+                st.ActionTimer = st.ActionDuration;
+                st.AttackHitApplied = false;
+                ec.AttackCooldown = def.AttackCooldown * 1.1f;
+                tr.Facing = dx >= 0f ? 1 : -1;
+            }
+
+            Apply25DPhysics(ref tr, ref vel, dt, clampCamera: false, hoverHeight: 0f);
             return;
         }
 

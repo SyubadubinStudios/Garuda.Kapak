@@ -266,32 +266,66 @@ public sealed class GarudaKapakTests
     [Fact]
     public void HeroRunCycles_GengMotorPose_AndSeamlessAssetsAreValid()
     {
-        // Verify smooth 4-frame hero run cycle selects dedicated run strip across all 4 frames
+        // Verify smooth 6-frame sprite-gen hero run cycle selects dedicated run strip across all 6 frames
         var seenFrames = new HashSet<int>();
-        for (int i = 0; i < 20; i++)
+        for (int i = 0; i < 30; i++)
         {
             var pose = GarudaKapak.Core.World.KeyframeAnimator.EvaluateHero(FighterAction.Walk, i * 0.05f, 0f, 0f, 1);
-            Assert.True(pose.UseRunStrip, "Walking heroes must use dedicated 4-frame run sprite strips");
+            Assert.True(pose.UseRunStrip, "Walking heroes must use dedicated 6-frame sprite-gen run atlases");
             seenFrames.Add(pose.FrameIndex);
         }
-        Assert.Equal(4, seenFrames.Count);
+        Assert.Equal(6, seenFrames.Count);
 
-        // Verify Geng Motor motorcycle keyframe evaluation
-        var bikerWalk = GarudaKapak.Core.World.KeyframeAnimator.EvaluateEnemy(
+        // Verify Geng Motor rides smoothly on its motorcycle (ZERO pedestrian walking tilt!)
+        var bikerRide = GarudaKapak.Core.World.KeyframeAnimator.EvaluateEnemy(
             EnemyId.GengMotor, FighterAction.Walk, false, 0.25f, 0f, 0f, -1);
-        Assert.True(bikerWalk.Rotation > 0f, "Charging Geng Motor facing left should tilt into wheelie");
+        Assert.Equal(0f, bikerRide.Rotation);
 
-        // Verify all new Rodin run strips, seated mounted sheets, seamless backdrops & roads exist in output Assets
+        // Verify all 18 sprite-gen atlases + manifests load cleanly with exact frame tracks
         string assetsDir = Path.Combine(AppContext.BaseDirectory, "Assets");
-        string[] requiredSprites =
+        string[] heroRunAtlases =
         [
             "hero_joni_run.png", "hero_wiro_run.png", "hero_gaban_run.png",
-            "hero_surti_run.png", "hero_habib_run.png",
-            "heroes_mounted_a.png", "heroes_mounted_b.png",
-            "enemy_urban.png", "enemy_gaib.png", "mounts_land.png", "mounts_sky.png"
+            "hero_surti_run.png", "hero_habib_run.png"
         ];
-        foreach (string f in requiredSprites)
-            Assert.True(File.Exists(Path.Combine(assetsDir, "Sprites", f)), $"Missing sprite asset: {f}");
+        foreach (string f in heroRunAtlases)
+        {
+            Assert.True(File.Exists(Path.Combine(assetsDir, "Sprites", f)), $"Missing hero run atlas: {f}");
+            var m = GarudaKapak.Core.World.SpriteAtlasManifest.TryLoad(
+                Path.Combine(assetsDir, "Sprites", Path.ChangeExtension(f, ".manifest.json")));
+            Assert.NotNull(m);
+            Assert.True(m.TryGetTrack("walk", out var tr) && tr.Frames.Length == 6, $"Expected 6 walk frames in {f}");
+        }
+
+        string[] unifiedMountAtlases =
+        [
+            "mounted_wiro_kuda.png", "mounted_wiro_garuda.png", "mounted_joni_komodo.png",
+            "mounted_joni_kerbau.png", "mounted_surti_kuda.png", "mounted_habib_harimau.png",
+            "mounted_gaban_naga.png"
+        ];
+        foreach (string f in unifiedMountAtlases)
+        {
+            Assert.True(File.Exists(Path.Combine(assetsDir, "Sprites", f)), $"Missing unified mounted atlas: {f}");
+            var m = GarudaKapak.Core.World.SpriteAtlasManifest.TryLoad(
+                Path.Combine(assetsDir, "Sprites", Path.ChangeExtension(f, ".manifest.json")));
+            Assert.NotNull(m);
+            Assert.True(m.TryGetTrack("ride", out var tr) && tr.Frames.Length == 6, $"Expected 6 ride frames in {f}");
+        }
+
+        string[] enemyAtlases =
+        [
+            "enemy_gengmotor.png", "enemy_kalanaga_dragon.png", "enemy_preman.png",
+            "enemy_genderuwo.png", "enemy_pocong.png", "enemy_mafia.png"
+        ];
+        foreach (string f in enemyAtlases)
+        {
+            Assert.True(File.Exists(Path.Combine(assetsDir, "Sprites", f)), $"Missing enemy atlas: {f}");
+            var m = GarudaKapak.Core.World.SpriteAtlasManifest.TryLoad(
+                Path.Combine(assetsDir, "Sprites", Path.ChangeExtension(f, ".manifest.json")));
+            Assert.NotNull(m);
+            Assert.True(m.TryGetTrack("walk", out var wTr) && wTr.Frames.Length == 6, $"Expected 6 walk frames in {f}");
+            Assert.True(m.TryGetTrack("attack", out var aTr) && aTr.Frames.Length == 4, $"Expected 4 attack frames in {f}");
+        }
 
         string[] requiredBackdrops =
         [

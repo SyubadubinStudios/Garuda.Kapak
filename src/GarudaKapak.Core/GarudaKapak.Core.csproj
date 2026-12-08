@@ -17,6 +17,7 @@
   <ItemGroup>
     <None Include="Assets\Backdrops\*.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Assets\Sprites\*.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Assets\Sprites\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Assets\Roads\*.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

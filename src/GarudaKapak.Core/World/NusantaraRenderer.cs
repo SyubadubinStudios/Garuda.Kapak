@@ -28,6 +28,7 @@ internal readonly record struct MountRigSpec(
 public sealed class NusantaraRenderer
 {
     private readonly Dictionary<string, Texture2D?> _textureCache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, SpriteAtlasManifest?> _manifestCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<DrawableItem> _sortBuffer = new(160);
     private readonly Texture2D _glowTex;
     private readonly string _assetsRootDir;
@@ -64,6 +65,32 @@ public sealed class NusantaraRenderer
         _textureCache[key] = loaded;
         return loaded;
     }
+
+    private SpriteAtlasManifest? LoadManifest(string subfolder, string pngFileName)
+    {
+        string jsonName = Path.ChangeExtension(pngFileName, ".manifest.json");
+        string key = $"{subfolder}/{jsonName}";
+        if (_manifestCache.TryGetValue(key, out var cached)) return cached;
+
+        string path = Path.Combine(_assetsRootDir, subfolder, jsonName);
+        if (!File.Exists(path))
+        {
+            string devPath = Path.Combine(Directory.GetCurrentDirectory(), "src", "GarudaKapak.Core", "Assets", subfolder, jsonName);
+            if (File.Exists(devPath)) path = devPath;
+        }
+
+        var loaded = SpriteAtlasManifest.TryLoad(path);
+        _manifestCache[key] = loaded;
+        return loaded;
+    }
+
+    private static float GetManifestBottomMargin(SpriteAtlasManifest manifest)
+        => manifest.CellHeight switch
+        {
+            >= 250 => 24f,
+            >= 220 => 21f,
+            _ => 18f
+        };
 
     private void DrawGroundShadow(SpriteBatch batch, float cx, float cy, float radiusX)
     {
@@ -107,9 +134,19 @@ public sealed class NusantaraRenderer
         _ => attacking ? ("heroes_mounted_b.png", 1) : ("heroes_mounted_b.png", 0)
     };
 
-    // Per-hero base human scale (reference height ~95px logical) + attack wide-frame height compensation
-    private static float GetHeroBaseScale(HeroId id, bool useRunStrip, int frameIndex)
+    // Per-hero base human scale (reference height ~94px logical) + manifest 6-frame run scale + attack wide-frame compensation
+    private static float GetHeroBaseScale(HeroId id, bool useRunStrip, int frameIndex, bool hasRunManifest = false)
     {
+        if (useRunStrip && hasRunManifest)
+        {
+            return id switch
+            {
+                HeroId.JoniStm => 0.48f,
+                HeroId.Surti => 0.45f,
+                _ => 0.47f
+            };
+        }
+
         float baseScale = id switch
         {
             HeroId.JoniStm => 0.75f,
@@ -131,6 +168,70 @@ public sealed class NusantaraRenderer
             };
         }
         return baseScale;
+    }
+
+    // Unified 6-frame sprite-gen Mounted Hero + Mount Atlases (anatomically seated rider + full galloping/flying mount!)
+    private static bool TryGetUnifiedMountedAtlas(HeroId heroId, MountId mountId, out string fileName, out float scale, out float bottomMargin, out float hoverY, out float shadowR)
+    {
+        switch ((heroId, mountId))
+        {
+            case (HeroId.WiroSableng, MountId.KudaSandelwood):
+                fileName = "mounted_wiro_kuda.png"; scale = 0.78f; bottomMargin = 24f; hoverY = 0f; shadowR = 46f; return true;
+            case (HeroId.WiroSableng, MountId.GarudaMuda):
+                fileName = "mounted_wiro_garuda.png"; scale = 0.86f; bottomMargin = 37f; hoverY = 26f; shadowR = 42f; return true;
+            case (HeroId.JoniStm, MountId.KomodoTempur):
+                fileName = "mounted_joni_komodo.png"; scale = 0.82f; bottomMargin = 18f; hoverY = 0f; shadowR = 54f; return true;
+            case (HeroId.JoniStm, MountId.KerbauRaksasa):
+                fileName = "mounted_joni_kerbau.png"; scale = 0.86f; bottomMargin = 21f; hoverY = 0f; shadowR = 50f; return true;
+            case (HeroId.Surti, MountId.KudaSandelwood):
+                fileName = "mounted_surti_kuda.png"; scale = 0.78f; bottomMargin = 24f; hoverY = 0f; shadowR = 46f; return true;
+            case (HeroId.HabibSorban, MountId.HarimauJawaMistis):
+                fileName = "mounted_habib_harimau.png"; scale = 0.82f; bottomMargin = 21f; hoverY = 0f; shadowR = 48f; return true;
+            case (HeroId.Gaban, MountId.NagaLautSelatan):
+                fileName = "mounted_gaban_naga.png"; scale = 0.90f; bottomMargin = 33f; hoverY = 22f; shadowR = 50f; return true;
+            default:
+                fileName = ""; scale = 0f; bottomMargin = 0f; hoverY = 0f; shadowR = 38f; return false;
+        }
+    }
+
+    // Dedicated 2-row sprite-gen Enemy Atlases (walk/ride 6f + attack 4f) calibrated to real pixel sizes!
+    private static bool TryGetAnimatedEnemyAtlas(EnemyId id, bool isBoss, bool isAttacking, out string fileName, out float scale, out float bottomMargin)
+    {
+        float bossBoost = isBoss ? 1.15f : 1.0f;
+        switch (id)
+        {
+            case EnemyId.GengMotor:
+                fileName = "enemy_gengmotor.png";
+                scale = 0.70f * bossBoost;
+                bottomMargin = 21f;
+                return true;
+            case EnemyId.Preman:
+                fileName = "enemy_preman.png";
+                scale = (isAttacking ? 0.64f : 0.54f) * bossBoost;
+                bottomMargin = 21f;
+                return true;
+            case EnemyId.Mafia:
+            case EnemyId.Koruptor:
+                fileName = "enemy_mafia.png";
+                scale = (isAttacking ? 0.62f : 0.55f) * bossBoost;
+                bottomMargin = 21f;
+                return true;
+            case EnemyId.Pocong:
+                fileName = "enemy_pocong.png";
+                scale = 0.58f * bossBoost;
+                bottomMargin = 21f;
+                return true;
+            case EnemyId.Genderuwo:
+                fileName = "enemy_genderuwo.png";
+                scale = (isAttacking ? 0.80f : 0.76f) * bossBoost;
+                bottomMargin = 24f;
+                return true;
+            default:
+                fileName = "";
+                scale = 0f;
+                bottomMargin = 0f;
+                return false;
+        }
     }
 
     // Exact per-mount calibration: imposing realistic scale + snug seated saddle anchor!
@@ -279,20 +380,34 @@ public sealed class NusantaraRenderer
                 new Color(d.Color.R, d.Color.G, d.Color.B, (byte)(a * d.Color.A)));
         }
 
-        // 5. Real Hero Run-Sprite Tinted Dash Afterimages!
+        // 5. Real Hero 6-Frame Run-Sprite Tinted Dash Afterimages!
         for (int i = 0; i < sim.Afterimages.Count; i++)
         {
             var af = sim.Afterimages[i];
             float alpha = Math.Clamp(af.Life / af.MaxLife, 0f, 1f);
-            var tex = LoadTexture("Sprites", HeroRunStripFile(af.HeroId)) ?? LoadTexture("Sprites", HeroCombatStripFile(af.HeroId));
+            string runFile = HeroRunStripFile(af.HeroId);
+            var tex = LoadTexture("Sprites", runFile) ?? LoadTexture("Sprites", HeroCombatStripFile(af.HeroId));
             if (tex == null) continue;
-            var reg = SliceStrip(tex, af.FrameIndex % 4);
+            var manifest = LoadManifest("Sprites", runFile);
+            TextureRegion reg;
+            Vector2 origin;
+            float spScale;
+            if (manifest != null)
+            {
+                reg = manifest.GetRegion(tex, "walk", af.FrameIndex / 10f);
+                origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - GetManifestBottomMargin(manifest));
+                spScale = GetHeroBaseScale(af.HeroId, true, af.FrameIndex, hasRunManifest: true) * uiScale;
+            }
+            else
+            {
+                reg = SliceStrip(tex, af.FrameIndex % 4);
+                origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - 4f);
+                spScale = GetHeroBaseScale(af.HeroId, true, af.FrameIndex) * uiScale;
+            }
             var pos = new Vector2((af.X - camX) * uiScale, (af.Z - af.Y + shakeY) * uiScale);
-            var origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - 4f);
-            float spScale = GetHeroBaseScale(af.HeroId, true, af.FrameIndex) * uiScale;
             var fx = af.Facing < 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
             batch.Draw(reg, pos, new Color(af.Tint.R, af.Tint.G, af.Tint.B, (byte)(alpha * 145)),
-                0.14f * af.Facing, origin, new Vector2(spScale * 1.06f, spScale * 0.94f), fx, 0f);
+                0.08f * af.Facing, origin, new Vector2(spScale * 1.04f, spScale * 0.96f), fx, 0f);
         }
 
         // 6. Z-Sort ALL NPCs, Props, Pickups, Mounts, Enemies, Bosses, and Heroes!
@@ -449,7 +564,7 @@ public sealed class NusantaraRenderer
         for (int i = 0; i < paradeHeroes.Length; i++)
         {
             float hx = (84f + i * 118f + MathF.Sin(creditsTime * 1.2f + i) * 10f) * uiScale;
-            float hz = (256f + (i % 2 == 0 ? 22f : -8f)) * uiScale;
+            float hz = (272f + (i % 2 == 0 ? 16f : 6f)) * uiScale;
             bool mounted = paradeMounts[i] != MountId.None;
 
             if (mounted)
@@ -460,13 +575,27 @@ public sealed class NusantaraRenderer
             else
             {
                 DrawGroundShadow(batch, hx, hz + 2, 22f * uiScale);
-                var hPose = KeyframeAnimator.EvaluateHero(FighterAction.Walk, creditsTime + i * 0.5f, 0f, 0f, 1);
-                var runTex = LoadTexture("Sprites", HeroRunStripFile(paradeHeroes[i])) ?? LoadTexture("Sprites", HeroCombatStripFile(paradeHeroes[i]));
+                string runFile = HeroRunStripFile(paradeHeroes[i]);
+                var runTex = LoadTexture("Sprites", runFile) ?? LoadTexture("Sprites", HeroCombatStripFile(paradeHeroes[i]));
+                var runManifest = LoadManifest("Sprites", runFile);
                 if (runTex != null)
                 {
-                    var reg = SliceStrip(runTex, hPose.FrameIndex);
-                    var origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - 4f);
-                    float sc = GetHeroBaseScale(paradeHeroes[i], true, hPose.FrameIndex) * uiScale;
+                    var hPose = KeyframeAnimator.EvaluateHero(FighterAction.Walk, creditsTime + i * 0.5f, 0f, 0f, 1);
+                    TextureRegion reg;
+                    Vector2 origin;
+                    float sc;
+                    if (runManifest != null)
+                    {
+                        reg = runManifest.GetRegion(runTex, "walk", creditsTime + i * 0.5f);
+                        origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - GetManifestBottomMargin(runManifest));
+                        sc = GetHeroBaseScale(paradeHeroes[i], true, hPose.FrameIndex, hasRunManifest: true) * uiScale;
+                    }
+                    else
+                    {
+                        reg = SliceStrip(runTex, hPose.FrameIndex % 4);
+                        origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - 4f);
+                        sc = GetHeroBaseScale(paradeHeroes[i], true, hPose.FrameIndex) * uiScale;
+                    }
                     batch.Draw(reg, new Vector2(hx, hz + hPose.OffsetY * uiScale), Color.White, hPose.Rotation,
                         origin, new Vector2(sc * hPose.ScaleX, sc * hPose.ScaleY), SpriteEffects.None, 0f);
                 }
@@ -573,6 +702,38 @@ public sealed class NusantaraRenderer
 
     private void DrawMountedHeroAndMount(SpriteBatch batch, HeroId heroId, MountId mountId, float sx, float sy, float y, int facing, float animTime, bool isMoving, bool isAttacking, bool hitFlash, float uiScale)
     {
+        Color tint = hitFlash ? new Color(255, 190, 190, 255) : Color.White;
+
+        // 1. Prefer 100% Unified 6-Frame sprite-gen Mounted Hero Atlas (anatomical straddle + full galloping/flying mount!)
+        if (TryGetUnifiedMountedAtlas(heroId, mountId, out string unifiedFile, out float uScale, out float uBotMargin, out float uHoverY, out float uShadowR))
+        {
+            var uTex = LoadTexture("Sprites", unifiedFile);
+            var uManifest = LoadManifest("Sprites", unifiedFile);
+            if (uTex != null && uManifest != null)
+            {
+                bool aerial = mountId is MountId.GarudaMuda or MountId.NagaLautSelatan;
+                float hoverWave = aerial ? MathF.Sin(animTime * 4.5f) * 5.0f : 0f;
+                float totalAlt = y + uHoverY + MathF.Max(0f, -hoverWave);
+                float shScale = Math.Clamp(1f - totalAlt / 220f, 0.45f, 1f);
+                DrawGroundShadow(batch, sx, sy + 2, uShadowR * shScale * uiScale);
+
+                // Freeze softly on contact pose when standing completely idle on ground; gallop/fly full speed when moving or aerial!
+                float sampleTime = (isMoving || aerial) ? animTime : 0.12f;
+                var reg = uManifest.GetRegion(uTex, "ride", sampleTime);
+                var origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - uBotMargin);
+                var fx = facing < 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+                float sc = uScale * uiScale;
+                float lungeX = isAttacking ? 8f * facing * uiScale : 0f;
+                float rot = isAttacking ? 0.08f * facing : (aerial ? MathF.Cos(animTime * 4.5f) * 0.025f * facing : 0f);
+                float gyUnified = sy - (y + uHoverY) * uiScale + hoverWave * uiScale;
+
+                batch.Draw(reg, new Vector2(sx + lungeX, gyUnified), tint, rot, origin,
+                    new Vector2(sc * (isAttacking ? 1.05f : 1f), sc), fx, 0f);
+                return;
+            }
+        }
+
+        // 2. Fallback for arbitrary non-signature Hero x Mount combinations (calibrated seated rider + mount rig)
         var mPose = KeyframeAnimator.EvaluateMount(mountId, animTime, isMoving, facing);
         var (mFile, mFrame) = MapMountSprite(mountId, mPose.FrameIndex);
         var rig = GetMountRig(mountId, mFrame);
@@ -580,14 +741,13 @@ public sealed class NusantaraRenderer
         float gy = sy - y * uiScale - hover;
 
         // Ground shadow scaled smoothly with aerial altitude
-        float totalAlt = y + rig.BaseHoverY;
-        float shadowScale = Math.Clamp(1f - totalAlt / 220f, 0.45f, 1f);
+        float totalAltFb = y + rig.BaseHoverY;
+        float shadowScale = Math.Clamp(1f - totalAltFb / 220f, 0.45f, 1f);
         DrawGroundShadow(batch, sx, sy + 2, rig.ShadowRadius * shadowScale * uiScale);
 
         var mTex = LoadTexture("Sprites", mFile);
-        Color tint = hitFlash ? new Color(255, 190, 190, 255) : Color.White;
 
-        // 1. Draw the full-scale imposing Mount
+        // Draw Mount
         if (mTex != null)
         {
             var mReg = SliceStrip(mTex, mFrame);
@@ -598,13 +758,12 @@ public sealed class NusantaraRenderer
                 new Vector2(mSc * mPose.ScaleX, mSc * mPose.ScaleY), mFx, 0f);
         }
 
-        // 2. Draw the Hero IN SEATED RIDING POSTURE anchored tightly into the exact saddle coordinate!
+        // Draw Seated Rider anchored into saddle
         var (rFile, rFrame) = MapSeatedRiderSprite(heroId, isAttacking);
         var rTex = LoadTexture("Sprites", rFile) ?? LoadTexture("Sprites", HeroCombatStripFile(heroId));
         if (rTex != null)
         {
             var rReg = SliceStrip(rTex, rFrame);
-            // Anchor rider by seat/bottom-center so knees & thighs sit naturally astride the saddle!
             var rOrigin = new Vector2(rReg.Source.Width * 0.5f, rReg.Source.Height * 0.86f);
             var rFx = facing < 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
             float rSc = rig.RiderScale * uiScale;
@@ -650,13 +809,15 @@ public sealed class NusantaraRenderer
             return;
         }
 
-        // Standard on-foot Hero with smooth 4-frame Run Strip & keyframe combat animations!
+        // Standard on-foot Hero with smooth 6-frame sprite-gen Run Atlas & keyframe combat animations!
         float shadowScale = Math.Clamp(1f - tr.Y / 210f, 0.42f, 1f);
         DrawGroundShadow(batch, sx, sy + 2, 21f * shadowScale * uiScale);
 
         var pose = KeyframeAnimator.EvaluateHero(st.Action, st.AnimTime, st.ActionTimer, st.ActionDuration, tr.Facing);
+        string runFile = HeroRunStripFile(hc.HeroId);
+        var runManifest = pose.UseRunStrip ? LoadManifest("Sprites", runFile) : null;
         var tex = pose.UseRunStrip
-            ? (LoadTexture("Sprites", HeroRunStripFile(hc.HeroId)) ?? LoadTexture("Sprites", HeroCombatStripFile(hc.HeroId)))
+            ? (LoadTexture("Sprites", runFile) ?? LoadTexture("Sprites", HeroCombatStripFile(hc.HeroId)))
             : LoadTexture("Sprites", HeroCombatStripFile(hc.HeroId));
 
         Color tint = st.HitFlashTimer > 0f ? new Color(255, 190, 190, 255)
@@ -665,9 +826,23 @@ public sealed class NusantaraRenderer
 
         if (tex != null)
         {
-            var reg = SliceStrip(tex, pose.FrameIndex);
-            var origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - 4f);
-            float baseScale = GetHeroBaseScale(hc.HeroId, pose.UseRunStrip, pose.FrameIndex) * uiScale;
+            TextureRegion reg;
+            Vector2 origin;
+            float baseScale;
+            if (pose.UseRunStrip && runManifest != null)
+            {
+                float speedMul = st.Action == FighterAction.Dash ? 1.45f : 1.0f;
+                reg = runManifest.GetRegion(tex, "walk", st.AnimTime * speedMul);
+                origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - GetManifestBottomMargin(runManifest));
+                baseScale = GetHeroBaseScale(hc.HeroId, true, pose.FrameIndex, hasRunManifest: true) * uiScale;
+            }
+            else
+            {
+                reg = SliceStrip(tex, pose.FrameIndex % 4);
+                origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - 4f);
+                baseScale = GetHeroBaseScale(hc.HeroId, pose.UseRunStrip, pose.FrameIndex) * uiScale;
+            }
+
             var fx = tr.Facing < 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
             var drawPos = new Vector2(sx + pose.OffsetX * uiScale, gy + pose.OffsetY * uiScale);
             batch.Draw(reg, drawPos, tint, pose.Rotation, origin,
@@ -757,6 +932,37 @@ public sealed class NusantaraRenderer
 
         if (ec.EnemyId == EnemyId.MaharajaKalaNaga)
         {
+            // Phase 2 & 3 use the brand-new UNCLIPPED 2-row sprite-gen Dragon Atlas (6f wing-heave + 4f roar attack)!
+            if (ec.BossPhase >= 2)
+            {
+                var dTex = LoadTexture("Sprites", "enemy_kalanaga_dragon.png");
+                var dManifest = LoadManifest("Sprites", "enemy_kalanaga_dragon.png");
+                if (dTex != null && dManifest != null)
+                {
+                    bool roaring = st.Action == FighterAction.LightAttack1;
+                    float norm = st.ActionDuration > 0.001f ? Math.Clamp(1f - st.ActionTimer / st.ActionDuration, 0f, 1f) : 0f;
+                    // Phase 3 periodically unleashes a dramatic roaring fire breath visual even between waves!
+                    bool breathingFlame = ec.BossPhase == 3 && (roaring || MathF.Sin(timeSec * 1.5f) > 0.25f);
+                    string track = (roaring || breathingFlame) ? "attack" : "walk";
+                    float sampleT = st.AnimTime;
+                    float prog = roaring ? norm : (breathingFlame ? 0.55f : -1f);
+                    var reg = dManifest.GetRegion(dTex, track, sampleT, prog);
+                    var origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - 24f);
+                    var fx = tr.Facing > 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+                    float dragonScale = (ec.BossPhase == 3 ? 1.18f : 1.04f) * uiScale;
+
+                    // Phase 3 gets fiery molten highlight tint!
+                    Color dTint = st.HitFlashTimer > 0f ? new Color(255, 195, 195, 255)
+                        : ec.BossPhase == 3 ? new Color(255, 232, 200, 255) : Color.White;
+                    batch.Draw(reg, new Vector2(sx, gy), dTint, 0f, origin, new Vector2(dragonScale, dragonScale), fx, 0f);
+
+                    // Live Unclipped Volumetric Magma Fire Breath directly from Kala Naga's open roaring jaws!
+                    if (breathingFlame && vit.Hp > 0f)
+                        DrawDragonFireBreath(batch, sx, gy, tr.Facing, uiScale, timeSec);
+                    return;
+                }
+            }
+
             var kPose = KeyframeAnimator.EvaluateKalaNaga(ec.BossPhase, st.Action, st.AnimTime, st.ActionTimer, st.ActionDuration, tr.Facing);
             var bTex = LoadTexture("Sprites", "boss_kalanaga.png");
             if (bTex != null)
@@ -771,9 +977,52 @@ public sealed class NusantaraRenderer
             return;
         }
 
-        // All 19 calibrated Rodin Enemy sprites!
+        // Prefer dedicated 2-row sprite-gen Multi-Frame Enemy Atlases (Geng Motor, Preman, Genderuwo, Pocong, Mafia)!
+        bool isEnemyAttacking = st.Action == FighterAction.LightAttack1;
+        if (TryGetAnimatedEnemyAtlas(ec.EnemyId, ec.IsBoss, isEnemyAttacking, out string animFile, out float animScale, out float animBotMargin))
+        {
+            var aTex = LoadTexture("Sprites", animFile);
+            var aManifest = LoadManifest("Sprites", animFile);
+            if (aTex != null && aManifest != null)
+            {
+                float norm = st.ActionDuration > 0.001f ? Math.Clamp(1f - st.ActionTimer / st.ActionDuration, 0f, 1f) : 0f;
+                string track = isEnemyAttacking ? "attack" : "walk";
+                bool isMovingOrBiker = st.Action == FighterAction.Walk || ec.EnemyId == EnemyId.GengMotor;
+                float sampleTime = isMovingOrBiker ? st.AnimTime : 0f;
+                var reg = aManifest.GetRegion(aTex, track, sampleTime, isEnemyAttacking ? norm : -1f);
+                var origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - animBotMargin);
+                var fx = tr.Facing > 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+                float sc = animScale * uiScale;
+
+                // Subtle vibration ONLY for motorcycle; clean hurt recoil when struck; ZERO fake walking hop!
+                float offX = 0f, offY = 0f, rot = 0f;
+                if (ec.EnemyId == EnemyId.GengMotor)
+                {
+                    offY = MathF.Sin(st.AnimTime * 42f) * 0.65f * uiScale;
+                }
+                if (st.Action is FighterAction.Hurt or FighterAction.Launched or FighterAction.Knockdown)
+                {
+                    rot = -0.14f * tr.Facing;
+                    offX = -4f * tr.Facing * uiScale;
+                }
+
+                batch.Draw(reg, new Vector2(sx + offX, gy + offY), tint, rot, origin, new Vector2(sc, sc), fx, 0f);
+
+                if (!ec.IsBoss && vit.Hp > 0f && vit.Hp < vit.MaxHp)
+                {
+                    float bw = 42f * uiScale;
+                    float ratio = Math.Clamp(vit.Hp / vit.MaxHp, 0f, 1f);
+                    float barY = gy - (106f * (visScale / 0.80f)) * uiScale;
+                    batch.FillRect(new Rect(sx - bw * 0.5f, barY, bw, 5 * uiScale), new Color(10, 10, 14, 220));
+                    batch.FillRect(new Rect(sx - bw * 0.5f, barY, bw * ratio, 5 * uiScale), Color.FromHex("#E63946"));
+                }
+                return;
+            }
+        }
+
+        // Remaining calibrated Rodin Enemy sprites!
         var pose = KeyframeAnimator.EvaluateEnemy(ec.EnemyId, st.Action, def.IsFloating, st.AnimTime, st.ActionTimer, st.ActionDuration, tr.Facing);
-        var (file, frame) = MapEnemySprite(ec.EnemyId, st.Action == FighterAction.LightAttack1);
+        var (file, frame) = MapEnemySprite(ec.EnemyId, isEnemyAttacking);
         var tex = LoadTexture("Sprites", file);
         if (tex != null)
         {
@@ -793,6 +1042,60 @@ public sealed class NusantaraRenderer
             float barY = gy - (104f * (visScale / 0.80f)) * uiScale;
             batch.FillRect(new Rect(sx - bw * 0.5f, barY, bw, 5 * uiScale), new Color(10, 10, 14, 220));
             batch.FillRect(new Rect(sx - bw * 0.5f, barY, bw * ratio, 5 * uiScale), Color.FromHex("#E63946"));
+        }
+    }
+
+    /// <summary>
+    /// Renders a live, unclipped, multi-layered volumetric volcanic fire-breath stream directly
+    /// from Maharaja Kala Naga's roaring jaws down across the battlefield — never clipped by a sprite box!
+    /// </summary>
+    private void DrawDragonFireBreath(SpriteBatch batch, float sx, float gy, int facing, float uiScale, float timeSec)
+    {
+        float dir = facing >= 0 ? 1f : -1f;
+        // Exact roaring jaw coordinates of enemy_kalanaga_dragon (Phase 3 scale 1.18f)
+        float mouthX = sx + dir * 106f * uiScale;
+        float mouthY = gy - 134f * uiScale;
+        float endX = sx + dir * 238f * uiScale;
+        float endY = gy - 8f * uiScale;
+
+        var glowReg = new TextureRegion(_glowTex);
+        // Blazing incandescent core right inside the dragon's open roaring jaws
+        float jawR = (22f + MathF.Sin(timeSec * 28f) * 3f) * uiScale;
+        batch.DrawStretched(glowReg, new Vector2(mouthX - jawR, mouthY - jawR), new Vector2(jawR * 2f, jawR * 2f), new Color((byte)255, (byte)238, (byte)130, (byte)230));
+
+        // Dense 28-segment overlapping volumetric fire torrent — completely smooth, ZERO beading & ZERO clipped edges!
+        const int segs = 28;
+        for (int i = 0; i < segs; i++)
+        {
+            float t = i / (float)(segs - 1);
+            float wave = MathF.Sin(timeSec * 24f - i * 0.45f) * (2.5f + t * 11f) * uiScale;
+            float px = mouthX + (endX - mouthX) * t;
+            float py = mouthY + (endY - mouthY) * t + wave;
+
+            float outerR = (14f + t * 38f) * uiScale;
+            float midR = (10f + t * 26f) * uiScale;
+            float coreR = (6f + t * 14f) * uiScale;
+
+            byte outerA = (byte)(150 * (1f - t * 0.30f));
+            byte midA = (byte)(185 * (1f - t * 0.25f));
+            byte coreA = (byte)(215 * (1f - t * 0.42f));
+
+            batch.DrawStretched(glowReg, new Vector2(px - outerR, py - outerR), new Vector2(outerR * 2f, outerR * 2f), new Color((byte)220, (byte)38, (byte)18, outerA));
+            batch.DrawStretched(glowReg, new Vector2(px - midR, py - midR), new Vector2(midR * 2f, midR * 2f), new Color((byte)249, (byte)115, (byte)22, midA));
+            batch.DrawStretched(glowReg, new Vector2(px - coreR, py - coreR), new Vector2(coreR * 2f, coreR * 2f), new Color((byte)254, (byte)245, (byte)165, coreA));
+        }
+
+        // Ground scorch flare & drifting incandescent embers where the fire strikes the stone floor!
+        float impactR = (42f + MathF.Sin(timeSec * 18f) * 6f) * uiScale;
+        batch.DrawStretched(glowReg, new Vector2(endX - impactR * 1.4f, endY - impactR * 0.48f),
+            new Vector2(impactR * 2.8f, impactR * 0.96f), new Color((byte)251, (byte)146, (byte)60, (byte)190));
+        for (int s = 0; s < 14; s++)
+        {
+            float st = ((timeSec * 1.9f + s * 0.13f) % 1f);
+            float ex = mouthX + (endX - mouthX) * st + MathF.Sin(timeSec * 12f + s * 2.1f) * 18f * uiScale;
+            float ey = mouthY + (endY - mouthY) * st - MathF.Abs(MathF.Cos(timeSec * 9f + s)) * 22f * uiScale;
+            batch.FillCircle(new Vector2(ex, ey), (2.2f + (s % 2) * 1.1f) * uiScale,
+                new Color((byte)254, (byte)240, (byte)138, (byte)((1f - st) * 235)));
         }
     }
 

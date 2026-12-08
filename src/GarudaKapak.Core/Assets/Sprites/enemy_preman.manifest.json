@@ -1,0 +1,175 @@
+{
+  "characterId": "enemy_preman",
+  "engine": "component-row",
+  "game_input": "sprite-sheet-alpha.png",
+  "degraded_static_fallback": false,
+  "curation_applied": false,
+  "frame_variant": "pixel",
+  "sprite_sheet_alpha": "sprite-sheet-alpha.png",
+  "sprite_sheet_alpha_report": "sprite-sheet-alpha.report.json",
+  "base_image": "base-source.png",
+  "cell": {
+    "shape": "square",
+    "width": 224,
+    "height": 224,
+    "safe_margin_x": 21,
+    "safe_margin_y": 21,
+    "size": 224,
+    "safe_margin": 21
+  },
+  "chroma_key": {
+    "name": "magenta",
+    "hex": "#FF00FF",
+    "rgb": [
+      255,
+      0,
+      255
+    ],
+    "selection": "auto",
+    "score": 212.21,
+    "min_subject_distance": 200.97,
+    "background": {
+      "mode": "transparent",
+      "opaque_border_fraction": 0.0,
+      "subject_pixels": 12862
+    },
+    "candidates": [
+      {
+        "name": "magenta",
+        "hex": "#FF00FF",
+        "score": 212.21,
+        "min_subject_distance": 200.97,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "green",
+        "hex": "#00FF00",
+        "score": 211.74,
+        "min_subject_distance": 203.31,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "cyan",
+        "hex": "#00FFFF",
+        "score": 210.72,
+        "min_subject_distance": 190.33,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "blue",
+        "hex": "#004DFF",
+        "score": 131.34,
+        "min_subject_distance": 115.81,
+        "clears_erase_radius": true
+      }
+    ],
+    "selection_reason": "highest 1st-percentile subject distance among the 4 candidate(s) clearing the 96 erase radius"
+  },
+  "animation": {
+    "cellWidth": 224,
+    "cellHeight": 224,
+    "columns": 6,
+    "rows": {
+      "attack": {
+        "row": 0,
+        "frames": 4,
+        "fps": 10,
+        "durations_ms": [
+          100,
+          100,
+          100,
+          100
+        ],
+        "loop": false,
+        "frame_variant": "pixel"
+      },
+      "walk": {
+        "row": 1,
+        "frames": 6,
+        "fps": 9,
+        "durations_ms": [
+          111,
+          111,
+          111,
+          111,
+          111,
+          111
+        ],
+        "loop": true,
+        "frame_variant": "pixel"
+      }
+    }
+  },
+  "frame_layout": {
+    "sheetWidth": 1344,
+    "sheetHeight": 448,
+    "cellWidth": 224,
+    "cellHeight": 224,
+    "rows": {
+      "attack": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 224,
+          "h": 224
+        },
+        {
+          "x": 224,
+          "y": 0,
+          "w": 224,
+          "h": 224
+        },
+        {
+          "x": 448,
+          "y": 0,
+          "w": 224,
+          "h": 224
+        },
+        {
+          "x": 672,
+          "y": 0,
+          "w": 224,
+          "h": 224
+        }
+      ],
+      "walk": [
+        {
+          "x": 0,
+          "y": 224,
+          "w": 224,
+          "h": 224
+        },
+        {
+          "x": 224,
+          "y": 224,
+          "w": 224,
+          "h": 224
+        },
+        {
+          "x": 448,
+          "y": 224,
+          "w": 224,
+          "h": 224
+        },
+        {
+          "x": 672,
+          "y": 224,
+          "w": 224,
+          "h": 224
+        },
+        {
+          "x": 896,
+          "y": 224,
+          "w": 224,
+          "h": 224
+        },
+        {
+          "x": 1120,
+          "y": 224,
+          "w": 224,
+          "h": 224
+        }
+      ]
+    }
+  }
+}

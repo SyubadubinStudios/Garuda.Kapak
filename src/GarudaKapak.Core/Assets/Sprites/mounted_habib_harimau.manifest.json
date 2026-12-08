@@ -1,0 +1,134 @@
+{
+  "characterId": "mounted_habib_harimau",
+  "engine": "component-row",
+  "game_input": "sprite-sheet-alpha.png",
+  "degraded_static_fallback": false,
+  "curation_applied": false,
+  "frame_variant": "pixel",
+  "sprite_sheet_alpha": "sprite-sheet-alpha.png",
+  "sprite_sheet_alpha_report": "sprite-sheet-alpha.report.json",
+  "base_image": "base-source.png",
+  "cell": {
+    "shape": "rect",
+    "width": 288,
+    "height": 224,
+    "safe_margin_x": 27,
+    "safe_margin_y": 21
+  },
+  "chroma_key": {
+    "name": "magenta",
+    "hex": "#FF00FF",
+    "rgb": [
+      255,
+      0,
+      255
+    ],
+    "selection": "auto",
+    "score": 214.91,
+    "min_subject_distance": 208.74,
+    "background": {
+      "mode": "transparent",
+      "opaque_border_fraction": 0.0,
+      "subject_pixels": 8283
+    },
+    "candidates": [
+      {
+        "name": "magenta",
+        "hex": "#FF00FF",
+        "score": 214.91,
+        "min_subject_distance": 208.74,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "green",
+        "hex": "#00FF00",
+        "score": 105.97,
+        "min_subject_distance": 79.42,
+        "clears_erase_radius": false
+      },
+      {
+        "name": "cyan",
+        "hex": "#00FFFF",
+        "score": 138.76,
+        "min_subject_distance": 118.26,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "blue",
+        "hex": "#004DFF",
+        "score": 190.2,
+        "min_subject_distance": 165.85,
+        "clears_erase_radius": true
+      }
+    ],
+    "selection_reason": "highest 1st-percentile subject distance among the 3 candidate(s) clearing the 96 erase radius"
+  },
+  "animation": {
+    "cellWidth": 288,
+    "cellHeight": 224,
+    "columns": 6,
+    "rows": {
+      "ride": {
+        "row": 0,
+        "frames": 6,
+        "fps": 10,
+        "durations_ms": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100
+        ],
+        "loop": true,
+        "frame_variant": "pixel"
+      }
+    }
+  },
+  "frame_layout": {
+    "sheetWidth": 1728,
+    "sheetHeight": 224,
+    "cellWidth": 288,
+    "cellHeight": 224,
+    "rows": {
+      "ride": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 288,
+          "h": 224
+        },
+        {
+          "x": 288,
+          "y": 0,
+          "w": 288,
+          "h": 224
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 288,
+          "h": 224
+        },
+        {
+          "x": 864,
+          "y": 0,
+          "w": 288,
+          "h": 224
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 288,
+          "h": 224
+        },
+        {
+          "x": 1440,
+          "y": 0,
+          "w": 288,
+          "h": 224
+        }
+      ]
+    }
+  }
+}

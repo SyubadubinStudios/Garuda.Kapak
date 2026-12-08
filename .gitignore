@@ -427,5 +427,6 @@ FodyWeavers.xsd
 
 # Garuda Kapak Release Staging & Temp Logs
 dist/
+.tools/
 GptImageFlare_History.json
 
