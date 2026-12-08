@@ -10,12 +10,20 @@ namespace GarudaKapak.Core.World;
 
 internal readonly record struct DrawableItem(float SortZ, int Kind, Entity Entity);
 
+internal readonly record struct MountRigSpec(
+    float MountScale,
+    float SaddleOffsetX,
+    float SaddleOffsetY,
+    float RiderScale,
+    float BaseHoverY,
+    float ShadowRadius);
+
 /// <summary>
-/// Upgraded HD 2.5D Belt-Scrolling Renderer built on Blitz.Net.
-/// Uses 100% Rodin MCP hand-painted transparent keyframe sprite sheets for all 5 Heroes,
-/// 3-Phase Maharaja Kala Naga, all 19 Enemies, all 6 Mounts, 4 friendly Nusantara NPCs,
-/// street props &amp; Indonesian food pickups, seamless painted 2.5D biome roads,
-/// KeyframeAnimator squash/stretch/tilt curves, and multi-layered combat VFX.
+/// Calibrated HD 2.5D Belt-Scrolling Renderer built on Blitz.Net.
+/// Features 100% Rodin MCP transparent sprites, smooth 4-frame hero run cycles,
+/// dedicated seated mounted-rider animations with exact per-mount saddle anchors,
+/// realistic entity size proportions (including full-sized Geng Motor motorcycle, mounts, NPCs, props),
+/// mathematically seamless scrolling panoramas &amp; roads, and multi-layered combat VFX.
 /// </summary>
 public sealed class NusantaraRenderer
 {
@@ -60,7 +68,7 @@ public sealed class NusantaraRenderer
     private void DrawGroundShadow(SpriteBatch batch, float cx, float cy, float radiusX)
     {
         float rx = radiusX * 1.15f;
-        float ry = radiusX * 0.36f;
+        float ry = radiusX * 0.34f;
         batch.DrawStretched(new TextureRegion(_glowTex), new Vector2(cx - rx, cy - ry), new Vector2(rx * 2f, ry * 2f),
             new Color(5, 3, 10, 185));
     }
@@ -72,7 +80,7 @@ public sealed class NusantaraRenderer
         return new TextureRegion(strip, new RectI(idx * fw, 0, fw, strip.Height));
     }
 
-    private static string HeroSpriteFile(HeroId id) => id switch
+    private static string HeroCombatStripFile(HeroId id) => id switch
     {
         HeroId.JoniStm => "hero_joni.png",
         HeroId.WiroSableng => "hero_wiro.png",
@@ -80,6 +88,112 @@ public sealed class NusantaraRenderer
         HeroId.Surti => "hero_surti.png",
         _ => "hero_habib.png"
     };
+
+    private static string HeroRunStripFile(HeroId id) => id switch
+    {
+        HeroId.JoniStm => "hero_joni_run.png",
+        HeroId.WiroSableng => "hero_wiro_run.png",
+        HeroId.Gaban => "hero_gaban_run.png",
+        HeroId.Surti => "hero_surti_run.png",
+        _ => "hero_habib_run.png"
+    };
+
+    private static (string File, int Frame) MapSeatedRiderSprite(HeroId id, bool attacking) => id switch
+    {
+        HeroId.JoniStm => attacking ? ("heroes_mounted_b.png", 3) : ("heroes_mounted_a.png", 0),
+        HeroId.WiroSableng => attacking ? ("heroes_mounted_b.png", 2) : ("heroes_mounted_a.png", 1),
+        HeroId.Gaban => ("heroes_mounted_a.png", 2),
+        HeroId.Surti => ("heroes_mounted_a.png", 3),
+        _ => attacking ? ("heroes_mounted_b.png", 1) : ("heroes_mounted_b.png", 0)
+    };
+
+    // Per-hero base human scale (reference height ~95px logical) + attack wide-frame height compensation
+    private static float GetHeroBaseScale(HeroId id, bool useRunStrip, int frameIndex)
+    {
+        float baseScale = id switch
+        {
+            HeroId.JoniStm => 0.75f,
+            HeroId.Surti => 0.70f,
+            _ => 0.73f
+        };
+        if (useRunStrip) return baseScale * 1.02f;
+
+        // Compensate wide horizontal weapon slash frames so heroes never shrink vertically mid-swing!
+        if (frameIndex == 2)
+        {
+            return baseScale * id switch
+            {
+                HeroId.WiroSableng => 1.32f,
+                HeroId.Gaban => 1.24f,
+                HeroId.Surti => 1.15f,
+                HeroId.HabibSorban => 1.12f,
+                _ => 1.02f
+            };
+        }
+        return baseScale;
+    }
+
+    // Exact per-mount calibration: imposing realistic scale + snug seated saddle anchor!
+    private static MountRigSpec GetMountRig(MountId id, int frame = 0) => id switch
+    {
+        MountId.KudaSandelwood    => new(MountScale: 0.96f, SaddleOffsetX: -5f,  SaddleOffsetY: 36f, RiderScale: 0.60f, BaseHoverY: 0f,  ShadowRadius: 38f),
+        MountId.KerbauRaksasa     => new(MountScale: 1.06f, SaddleOffsetX: -12f, SaddleOffsetY: 52f, RiderScale: 0.60f, BaseHoverY: 0f,  ShadowRadius: 42f),
+        MountId.KomodoTempur      => new(MountScale: 0.98f, SaddleOffsetX: 4f,   SaddleOffsetY: 32f, RiderScale: 0.60f, BaseHoverY: 0f,  ShadowRadius: 44f),
+        MountId.GarudaMuda        => frame == 1
+                                     ? new(MountScale: 1.04f, SaddleOffsetX: -5f, SaddleOffsetY: 66f, RiderScale: 0.58f, BaseHoverY: 18f, ShadowRadius: 36f)
+                                     : new(MountScale: 1.04f, SaddleOffsetX: -6f, SaddleOffsetY: 30f, RiderScale: 0.58f, BaseHoverY: 18f, ShadowRadius: 36f),
+        MountId.HarimauJawaMistis => new(MountScale: 0.96f, SaddleOffsetX: -6f,  SaddleOffsetY: 36f, RiderScale: 0.60f, BaseHoverY: 0f,  ShadowRadius: 40f),
+        MountId.NagaLautSelatan   => frame == 3
+                                     ? new(MountScale: 1.06f, SaddleOffsetX: 2f,  SaddleOffsetY: 42f, RiderScale: 0.58f, BaseHoverY: 16f, ShadowRadius: 42f)
+                                     : new(MountScale: 1.06f, SaddleOffsetX: 10f, SaddleOffsetY: 36f, RiderScale: 0.58f, BaseHoverY: 16f, ShadowRadius: 42f),
+        _                         => new(MountScale: 0.96f, SaddleOffsetX: -5f,  SaddleOffsetY: 34f, RiderScale: 0.60f, BaseHoverY: 0f,  ShadowRadius: 36f)
+    };
+
+    // Realistic per-enemy scale calibrated against actual opaque sprite pixel heights (Hero ≈ 95px logical)!
+    private static float GetEnemyVisualScale(EnemyId id, bool isBoss, int bossPhase, float entityScale)
+    {
+        if (id == EnemyId.MaharajaKalaNaga)
+        {
+            return bossPhase switch
+            {
+                1 => 0.78f,
+                2 => 0.96f,
+                _ => 1.06f
+            };
+        }
+
+        // Boss multiplier on regular archetypes stays tasteful (+18%) instead of absurdly huge
+        float bossBoost = isBoss ? 1.16f : 1.0f;
+
+        float calibrated = id switch
+        {
+            // Motorcycle + Biker: wide silhouette needs ~1.22f so motorcycle & rider tower realistically over standing heroes!
+            EnemyId.GengMotor         => 1.22f,
+            EnemyId.Preman            => 0.78f,
+            EnemyId.Mafia             => 0.80f,
+            EnemyId.Koruptor          => 0.86f,
+            EnemyId.BandarNarkoba     => 0.80f,
+            EnemyId.Teroris           => 0.80f,
+            EnemyId.Hacker            => 0.84f,
+
+            EnemyId.Pocong            => 0.80f,
+            EnemyId.Kuntilanak        => 0.84f,
+            EnemyId.WeweGombel        => 0.84f,
+            EnemyId.Palasik           => 0.82f,
+            EnemyId.Leak              => 0.86f,
+            EnemyId.Banaspati         => 0.88f,
+            EnemyId.Genderuwo         => 1.14f, // Towering giant banyan demon!
+
+            EnemyId.OrangBunian       => 0.80f,
+            EnemyId.SilumanBuaya      => 1.02f, // Hulking crocodile guardian!
+            EnemyId.HarimauJadiJadian => 1.00f, // Large ferocious weretiger!
+            EnemyId.GarudaHitam       => 1.08f, // Imposing winged Garuda shadow!
+            EnemyId.NagaJawa          => 1.12f, // Giant crowned serpent!
+            _                         => 0.80f * entityScale
+        };
+
+        return calibrated * bossBoost;
+    }
 
     private static (string File, int Frame) MapEnemySprite(EnemyId id, bool attacking) => id switch
     {
@@ -120,18 +234,18 @@ public sealed class NusantaraRenderer
     {
         int w = target.Width;
         int h = target.Height;
-        float uiScale = w / 640f; // Crisp 1.5x at 960x540 HD!
+        float uiScale = w / 640f;
         float shakeX = sim.ShakeTimer > 0f ? MathF.Sin(timeSec * 68f) * sim.ShakeStrength : 0f;
         float shakeY = sim.ShakeTimer > 0f ? MathF.Cos(timeSec * 57f) * sim.ShakeStrength * 0.7f : 0f;
         float camX = sim.CameraX + shakeX;
 
         batch.Begin(target, Matrix3x2.Identity, BlendMode.Alpha, SpriteSortMode.Deferred);
 
-        // 1. Painted Rodin Stage Vista Backdrop (Parallax 0.24x)
-        DrawBackdropAndParallax(batch, w, h, uiScale, sim.CurrentStage, camX, timeSec);
+        // 1. Seamless Loopable Painted Stage Backdrop (Parallax 0.24x — ZERO visible boundary!)
+        DrawSeamlessBackdrop(batch, w, h, uiScale, sim.CurrentStage, camX);
 
-        // 2. Painted Seamless 2.5D Biome Road (1.0x scrolling ground plane!)
-        DrawPaintedRoad(batch, w, h, uiScale, sim.CurrentStage, camX, timeSec);
+        // 2. Seamless Loopable Painted 2.5D Road (1.0x scrolling — ZERO visible boundary!)
+        DrawSeamlessRoad(batch, w, h, uiScale, sim.CurrentStage, camX);
 
         // 3. Volcanic Meteor Telegraph Rings (Kala Naga Phase 3)
         for (int i = 0; i < sim.MeteorHazards.Count; i++)
@@ -154,7 +268,7 @@ public sealed class NusantaraRenderer
             }
         }
 
-        // 4. Ground Dust & Ash Puffs (behind feet!)
+        // 4. Ground Dust & Ash Puffs
         for (int i = 0; i < sim.DustPuffs.Count; i++)
         {
             var d = sim.DustPuffs[i];
@@ -165,20 +279,20 @@ public sealed class NusantaraRenderer
                 new Color(d.Color.R, d.Color.G, d.Color.B, (byte)(a * d.Color.A)));
         }
 
-        // 5. Real Hero-Sprite Tinted Dash Afterimages!
+        // 5. Real Hero Run-Sprite Tinted Dash Afterimages!
         for (int i = 0; i < sim.Afterimages.Count; i++)
         {
             var af = sim.Afterimages[i];
             float alpha = Math.Clamp(af.Life / af.MaxLife, 0f, 1f);
-            var tex = LoadTexture("Sprites", HeroSpriteFile(af.HeroId));
+            var tex = LoadTexture("Sprites", HeroRunStripFile(af.HeroId)) ?? LoadTexture("Sprites", HeroCombatStripFile(af.HeroId));
             if (tex == null) continue;
-            var reg = SliceStrip(tex, af.FrameIndex);
+            var reg = SliceStrip(tex, af.FrameIndex % 4);
             var pos = new Vector2((af.X - camX) * uiScale, (af.Z - af.Y + shakeY) * uiScale);
             var origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - 4f);
-            float spScale = 0.72f * uiScale;
+            float spScale = GetHeroBaseScale(af.HeroId, true, af.FrameIndex) * uiScale;
             var fx = af.Facing < 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
-            batch.Draw(reg, pos, new Color(af.Tint.R, af.Tint.G, af.Tint.B, (byte)(alpha * 150)),
-                0.15f * af.Facing, origin, new Vector2(spScale * 1.08f, spScale * 0.94f), fx, 0f);
+            batch.Draw(reg, pos, new Color(af.Tint.R, af.Tint.G, af.Tint.B, (byte)(alpha * 145)),
+                0.14f * af.Facing, origin, new Vector2(spScale * 1.06f, spScale * 0.94f), fx, 0f);
         }
 
         // 6. Z-Sort ALL NPCs, Props, Pickups, Mounts, Enemies, Bosses, and Heroes!
@@ -253,13 +367,13 @@ public sealed class NusantaraRenderer
 
         batch.End();
 
-        // 9. MASSIVE ADDITIVE VFX PASS (Plasma Slash Ribbons, Impact Starbursts, Lightning Bolts, Auras, Dynamic Weather!)
+        // 9. Additive VFX & Dynamic Weather Pass
         batch.Begin(target, Matrix3x2.Identity, BlendMode.Additive, SpriteSortMode.Deferred);
         DrawAdditiveVfx(batch, sim, camX, shakeY, uiScale, timeSec);
         DrawDynamicWeather(batch, w, h, uiScale, sim.CurrentStage.Weather, camX, timeSec);
         batch.End();
 
-        // 10. Crisp Screen-Space HUD Popups, Lightning Flash & Wayang Shadow-Theater Ultimate Cut-In
+        // 10. Crisp Screen-Space HUD Popups, Lightning Flash & Wayang Cut-In
         batch.Begin(target, Matrix3x2.Identity, BlendMode.Alpha, SpriteSortMode.Deferred);
         DrawDamagePopups(batch, sim, camX, shakeY, uiScale);
 
@@ -272,7 +386,6 @@ public sealed class NusantaraRenderer
         if (sim.WayangCutInTimer > 0.01f)
             DrawWayangUltimateCutIn(batch, w, h, uiScale, sim, timeSec);
 
-        // Classic Arcade "MAJU >>" Indicator when wave cleared
         if (!sim.WaveLocked && !sim.StageCompleted && sim.CountAliveEnemies() == 0 && sim.Mode is GameModeKind.StoryCampaign or GameModeKind.NewGamePlus)
         {
             if (MathF.Sin(timeSec * 8f) > -0.2f)
@@ -291,10 +404,11 @@ public sealed class NusantaraRenderer
         int w = target.Width;
         int h = target.Height;
         float uiScale = w / 640f;
+        float horizonY = h * 0.56f;
 
         batch.Begin(target, Matrix3x2.Identity, BlendMode.Alpha, SpriteSortMode.Deferred);
 
-        // Cycle seamlessly across painted Rodin vistas + matching painted roads!
+        // Smooth seamless scrolling panoramas + silky 2-second alpha crossfade between Nusantara regions!
         (string Bg, string Road)[] vistas =
         [
             ("bg_jakarta.png", "road_jakarta.png"),
@@ -302,68 +416,60 @@ public sealed class NusantaraRenderer
             ("bg_borobudur.png", "road_temple.png"),
             ("bg_ocean.png", "road_temple.png")
         ];
-        int vistaIdx = ((int)(creditsTime / 8f)) % vistas.Length;
-        float horizonY = h * 0.56f;
 
-        var bg = LoadTexture("Backdrops", vistas[vistaIdx].Bg);
-        float bgScroll = (creditsTime * 54f) % w;
-        if (bg != null)
+        const float vistaDur = 9.0f;
+        const float fadeDur = 2.0f;
+        int vistaIdx = ((int)(creditsTime / vistaDur)) % vistas.Length;
+        int nextIdx = (vistaIdx + 1) % vistas.Length;
+        float localT = creditsTime % vistaDur;
+        float fadeT = localT > (vistaDur - fadeDur) ? (localT - (vistaDur - fadeDur)) / fadeDur : 0f;
+
+        float bgTileW = w * 1.35f;
+        float roadTileW = w * 1.35f;
+        float bgScroll = (creditsTime * 52f) % bgTileW;
+        float roadScroll = (creditsTime * 138f) % roadTileW;
+
+        DrawTiledLayer(batch, LoadTexture("Backdrops", vistas[vistaIdx].Bg), bgScroll, bgTileW, 0, horizonY + 12, Color.White);
+        DrawTiledLayer(batch, LoadTexture("Roads", vistas[vistaIdx].Road), roadScroll, roadTileW, horizonY, h - horizonY, Color.White);
+
+        if (fadeT > 0.005f)
         {
-            var reg = new TextureRegion(bg);
-            batch.DrawStretched(reg, new Vector2(-bgScroll, 0), new Vector2(w, horizonY + 14), Color.White);
-            batch.DrawStretched(reg, new Vector2(w - bgScroll, 0), new Vector2(w, horizonY + 14), Color.White);
+            byte a = (byte)(Math.Clamp(fadeT, 0f, 1f) * 255);
+            var blendCol = new Color((byte)255, (byte)255, (byte)255, a);
+            DrawTiledLayer(batch, LoadTexture("Backdrops", vistas[nextIdx].Bg), bgScroll, bgTileW, 0, horizonY + 12, blendCol);
+            DrawTiledLayer(batch, LoadTexture("Roads", vistas[nextIdx].Road), roadScroll, roadTileW, horizonY, h - horizonY, blendCol);
         }
 
-        // Painted scrolling Nusantara road!
-        var road = LoadTexture("Roads", vistas[vistaIdx].Road);
-        float roadScroll = (creditsTime * 145f) % w;
-        if (road != null)
-        {
-            var rreg = new TextureRegion(road);
-            batch.DrawStretched(rreg, new Vector2(-roadScroll, horizonY), new Vector2(w, h - horizonY), Color.White);
-            batch.DrawStretched(rreg, new Vector2(w - roadScroll, horizonY), new Vector2(w, h - horizonY), Color.White);
-        }
-        else
-        {
-            batch.FillRect(new Rect(0, horizonY, w, h - horizonY), Color.FromHex("#241C2B"));
-        }
+        // Soft feathered horizon mist seam blend
+        DrawHorizonSoftBlend(batch, w, horizonY, new Color(18, 14, 24), uiScale);
 
-        // Parade of ALL 5 REAL HAND-PAINTED RODIN HEROES riding REAL PAINTED RODIN MOUNTS!
+        // Parade of ALL 5 HEROES: Seated astride their mounts (with exact saddle anchors!) + Gaban running smoothly with 4-frame run cycle!
         HeroId[] paradeHeroes = [HeroId.JoniStm, HeroId.WiroSableng, HeroId.Gaban, HeroId.Surti, HeroId.HabibSorban];
         MountId[] paradeMounts = [MountId.KomodoTempur, MountId.GarudaMuda, MountId.None, MountId.KudaSandelwood, MountId.HarimauJawaMistis];
         for (int i = 0; i < paradeHeroes.Length; i++)
         {
-            float hx = (88f + i * 116f + MathF.Sin(creditsTime * 1.4f + i) * 14f) * uiScale;
-            float hz = (255f + (i % 2 == 0 ? 22f : -6f)) * uiScale;
+            float hx = (84f + i * 118f + MathF.Sin(creditsTime * 1.2f + i) * 10f) * uiScale;
+            float hz = (256f + (i % 2 == 0 ? 22f : -8f)) * uiScale;
             bool mounted = paradeMounts[i] != MountId.None;
-
-            // Ground shadow
-            DrawGroundShadow(batch, hx, hz + 2, (mounted ? 34f : 22f) * uiScale);
 
             if (mounted)
             {
-                var mPose = KeyframeAnimator.EvaluateMount(paradeMounts[i], creditsTime + i * 0.4f, true, 1);
-                var (mFile, mFrame) = MapMountSprite(paradeMounts[i], mPose.FrameIndex);
-                var mTex = LoadTexture("Sprites", mFile);
-                if (mTex != null)
-                {
-                    var mReg = SliceStrip(mTex, mFrame);
-                    var mOrigin = new Vector2(mReg.Source.Width * 0.5f, mReg.Source.Height - 4f);
-                    float hoverY = paradeMounts[i] == MountId.GarudaMuda ? 18f * uiScale : 0f;
-                    batch.Draw(mReg, new Vector2(hx, hz - hoverY + mPose.OffsetY * uiScale), Color.White, mPose.Rotation,
-                        mOrigin, new Vector2(0.76f * uiScale * mPose.ScaleX, 0.76f * uiScale * mPose.ScaleY), SpriteEffects.None, 0f);
-                }
+                DrawMountedHeroAndMount(batch, paradeHeroes[i], paradeMounts[i], hx, hz, 0f, 1,
+                    creditsTime + i * 0.45f, isMoving: true, isAttacking: false, hitFlash: false, uiScale);
             }
-
-            var hPose = KeyframeAnimator.EvaluateHero(mounted ? FighterAction.Idle : FighterAction.Walk, creditsTime + i * 0.5f, 0f, 0f, 1);
-            var hTex = LoadTexture("Sprites", HeroSpriteFile(paradeHeroes[i]));
-            if (hTex != null)
+            else
             {
-                var hReg = SliceStrip(hTex, hPose.FrameIndex);
-                var hOrigin = new Vector2(hReg.Source.Width * 0.5f, hReg.Source.Height - 4f);
-                float seatY = mounted ? (paradeMounts[i] == MountId.GarudaMuda ? 46f : 32f) * uiScale : 0f;
-                batch.Draw(hReg, new Vector2(hx, hz - seatY + hPose.OffsetY * uiScale), Color.White, hPose.Rotation,
-                    hOrigin, new Vector2(0.68f * uiScale * hPose.ScaleX, 0.68f * uiScale * hPose.ScaleY), SpriteEffects.None, 0f);
+                DrawGroundShadow(batch, hx, hz + 2, 22f * uiScale);
+                var hPose = KeyframeAnimator.EvaluateHero(FighterAction.Walk, creditsTime + i * 0.5f, 0f, 0f, 1);
+                var runTex = LoadTexture("Sprites", HeroRunStripFile(paradeHeroes[i])) ?? LoadTexture("Sprites", HeroCombatStripFile(paradeHeroes[i]));
+                if (runTex != null)
+                {
+                    var reg = SliceStrip(runTex, hPose.FrameIndex);
+                    var origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - 4f);
+                    float sc = GetHeroBaseScale(paradeHeroes[i], true, hPose.FrameIndex) * uiScale;
+                    batch.Draw(reg, new Vector2(hx, hz + hPose.OffsetY * uiScale), Color.White, hPose.Rotation,
+                        origin, new Vector2(sc * hPose.ScaleX, sc * hPose.ScaleY), SpriteEffects.None, 0f);
+                }
             }
         }
 
@@ -377,25 +483,29 @@ public sealed class NusantaraRenderer
         batch.DrawStringShadowed(BitmapFont.Default, "SYUBADUBIN STUDIOS  |  ARIANA MISCHA FADHILA", new Vector2(22, 31 * uiScale), Color.FromHex("#F6EFE2"), 1.05f * uiScale);
 
         var entries = StoryCatalog.SideScrollingCredits;
-        float spacing = 420f * uiScale;
+        float spacing = 465f * uiScale;
         float totalSpan = entries.Length * spacing + w;
         float scrollOffset = (creditsTime * 82f * uiScale) % totalSpan;
 
         for (int i = 0; i < entries.Length; i++)
         {
             float cardX = w - scrollOffset + i * spacing;
-            if (cardX < -390f * uiScale || cardX > w + 40f) continue;
+            if (cardX < -460f * uiScale || cardX > w + 40f) continue;
 
             var c = entries[i];
-            float cw = 365f * uiScale;
+            string roleTxt = ToAsciiBitmapText(Localization.T(c.Role));
+            string nameTxt = ToAsciiBitmapText(c.Name);
+            string noteTxt = ToAsciiBitmapText(Localization.T(c.Note));
+            int maxChars = Math.Max(roleTxt.Length, Math.Max(nameTxt.Length + 4, noteTxt.Length));
+            float cw = MathF.Max(395f, maxChars * 7.2f + 34f) * uiScale;
             float ch = 68f * uiScale;
             float cy = 66f * uiScale;
             batch.FillRect(new Rect(cardX, cy, cw, ch), new Color(15, 11, 24, 215));
             batch.DrawRect(new Rect(cardX, cy, cw, ch), c.Accent);
             batch.FillRect(new Rect(cardX, cy, 5 * uiScale, ch), c.Accent);
-            batch.DrawStringShadowed(BitmapFont.Default, Localization.T(c.Role), new Vector2(cardX + 14 * uiScale, cy + 9 * uiScale), c.Accent, 0.95f * uiScale);
-            batch.DrawStringShadowed(BitmapFont.Default, c.Name, new Vector2(cardX + 14 * uiScale, cy + 26 * uiScale), Color.FromHex("#F6EFE2"), 1.25f * uiScale);
-            batch.DrawStringShadowed(BitmapFont.Default, Localization.T(c.Note), new Vector2(cardX + 14 * uiScale, cy + 48 * uiScale), Color.FromHex("#CBD5E1"), 0.85f * uiScale);
+            batch.DrawStringShadowed(BitmapFont.Default, roleTxt, new Vector2(cardX + 14 * uiScale, cy + 9 * uiScale), c.Accent, 0.95f * uiScale);
+            batch.DrawStringShadowed(BitmapFont.Default, nameTxt, new Vector2(cardX + 14 * uiScale, cy + 26 * uiScale), Color.FromHex("#F6EFE2"), 1.25f * uiScale);
+            batch.DrawStringShadowed(BitmapFont.Default, noteTxt, new Vector2(cardX + 14 * uiScale, cy + 48 * uiScale), Color.FromHex("#CBD5E1"), 0.85f * uiScale);
         }
 
         string ticker = "   ::  DIBUAT OLEH ARIANA MISCHA FADHILA DARI SYUBADUBIN STUDIOS  ::  CREATED BY ARIANA MISCHA FADHILA OF SYUBADUBIN STUDIOS  ::  .NET 10 + AVALONIA UI + BLITZ.NET  ::  ";
@@ -407,46 +517,106 @@ public sealed class NusantaraRenderer
         batch.End();
     }
 
-    private void DrawBackdropAndParallax(SpriteBatch batch, int w, int h, float uiScale, StageDef stage, float camX, float timeSec)
+    private static string ToAsciiBitmapText(string s)
+        => s.Replace('\u2014', '-').Replace('\u2013', '-').Replace('\u00B7', '|').Replace('\u2022', '*');
+
+    private static void DrawTiledLayer(SpriteBatch batch, Texture2D? tex, float scrollPx, float tileW, float y, float height, Color tint)
+    {
+        if (tex == null) return;
+        float wrapped = ((scrollPx % tileW) + tileW) % tileW;
+        var reg = new TextureRegion(tex);
+        batch.DrawStretched(reg, new Vector2(-wrapped, y), new Vector2(tileW, height), tint);
+        batch.DrawStretched(reg, new Vector2(tileW - wrapped, y), new Vector2(tileW, height), tint);
+    }
+
+    private static void DrawHorizonSoftBlend(SpriteBatch batch, int w, float horizonY, Color haze, float uiScale)
+    {
+        // Multi-band feathered mist smoothing the background-to-sidewalk horizon line
+        batch.FillRect(new Rect(0, horizonY - 18 * uiScale, w, 10 * uiScale), new Color(haze.R, haze.G, haze.B, (byte)22));
+        batch.FillRect(new Rect(0, horizonY - 8 * uiScale, w, 10 * uiScale), new Color(haze.R, haze.G, haze.B, (byte)55));
+        batch.FillRect(new Rect(0, horizonY + 1 * uiScale, w, 5 * uiScale), new Color(haze.R, haze.G, haze.B, (byte)32));
+    }
+
+    private void DrawSeamlessBackdrop(SpriteBatch batch, int w, int h, float uiScale, StageDef stage, float camX)
     {
         float horizonY = (CombatSimulation.GroundMinZ - 14f) * uiScale;
         var bg = LoadTexture("Backdrops", stage.BackdropAsset);
         if (bg != null)
         {
-            float parallaxX = ((camX * 0.24f * uiScale) % w + w) % w;
-            var reg = new TextureRegion(bg);
-            batch.DrawStretched(reg, new Vector2(-parallaxX, 0), new Vector2(w, horizonY + 18 * uiScale), Color.White);
-            batch.DrawStretched(reg, new Vector2(w - parallaxX, 0), new Vector2(w, horizonY + 18 * uiScale), Color.White);
+            // Organic Efros-Freeman seamless panorama — zero seam, zero mirror symmetry!
+            float tileW = w * 1.35f;
+            DrawTiledLayer(batch, bg, camX * 0.24f * uiScale, tileW, 0, horizonY + 14 * uiScale, Color.White);
         }
         else
         {
             batch.FillRect(new Rect(0, 0, w, horizonY + 14 * uiScale), Color.FromHex("#171321"));
         }
-
-        // Subtle atmospheric horizon glow blending vista into painted road
-        batch.FillRect(new Rect(0, horizonY - 16 * uiScale, w, 22 * uiScale),
-            new Color(stage.AmbientLight.R, stage.AmbientLight.G, stage.AmbientLight.B, (byte)42));
     }
 
-    private void DrawPaintedRoad(SpriteBatch batch, int w, int h, float uiScale, StageDef stage, float camX, float timeSec)
+    private void DrawSeamlessRoad(SpriteBatch batch, int w, int h, float uiScale, StageDef stage, float camX)
     {
         float topY = (CombatSimulation.GroundMinZ - 14f) * uiScale;
         float roadH = h - topY;
         var road = LoadTexture("Roads", stage.RoadAsset);
         if (road != null)
         {
-            float scroll = ((camX * uiScale) % w + w) % w;
-            var reg = new TextureRegion(road);
-            batch.DrawStretched(reg, new Vector2(-scroll, topY), new Vector2(w, roadH), Color.White);
-            batch.DrawStretched(reg, new Vector2(w - scroll, topY), new Vector2(w, roadH), Color.White);
+            float tileW = w * 1.35f;
+            DrawTiledLayer(batch, road, camX * uiScale, tileW, topY, roadH, Color.White);
         }
         else
         {
             batch.FillRect(new Rect(0, topY, w, roadH), stage.GroundTopColor);
         }
 
-        // Subtle stage accent edge trim at sidewalk horizon
-        batch.FillRect(new Rect(0, topY, w, 2.5f), new Color(stage.AccentLightColor.R, stage.AccentLightColor.G, stage.AccentLightColor.B, (byte)130));
+        DrawHorizonSoftBlend(batch, w, topY, stage.AmbientLight, uiScale);
+    }
+
+    private void DrawMountedHeroAndMount(SpriteBatch batch, HeroId heroId, MountId mountId, float sx, float sy, float y, int facing, float animTime, bool isMoving, bool isAttacking, bool hitFlash, float uiScale)
+    {
+        var mPose = KeyframeAnimator.EvaluateMount(mountId, animTime, isMoving, facing);
+        var (mFile, mFrame) = MapMountSprite(mountId, mPose.FrameIndex);
+        var rig = GetMountRig(mountId, mFrame);
+        float hover = rig.BaseHoverY * uiScale;
+        float gy = sy - y * uiScale - hover;
+
+        // Ground shadow scaled smoothly with aerial altitude
+        float totalAlt = y + rig.BaseHoverY;
+        float shadowScale = Math.Clamp(1f - totalAlt / 220f, 0.45f, 1f);
+        DrawGroundShadow(batch, sx, sy + 2, rig.ShadowRadius * shadowScale * uiScale);
+
+        var mTex = LoadTexture("Sprites", mFile);
+        Color tint = hitFlash ? new Color(255, 190, 190, 255) : Color.White;
+
+        // 1. Draw the full-scale imposing Mount
+        if (mTex != null)
+        {
+            var mReg = SliceStrip(mTex, mFrame);
+            var mOrigin = new Vector2(mReg.Source.Width * 0.5f, mReg.Source.Height - 4f);
+            var mFx = facing < 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+            float mSc = rig.MountScale * uiScale;
+            batch.Draw(mReg, new Vector2(sx, gy + mPose.OffsetY * uiScale), tint, mPose.Rotation, mOrigin,
+                new Vector2(mSc * mPose.ScaleX, mSc * mPose.ScaleY), mFx, 0f);
+        }
+
+        // 2. Draw the Hero IN SEATED RIDING POSTURE anchored tightly into the exact saddle coordinate!
+        var (rFile, rFrame) = MapSeatedRiderSprite(heroId, isAttacking);
+        var rTex = LoadTexture("Sprites", rFile) ?? LoadTexture("Sprites", HeroCombatStripFile(heroId));
+        if (rTex != null)
+        {
+            var rReg = SliceStrip(rTex, rFrame);
+            // Anchor rider by seat/bottom-center so knees & thighs sit naturally astride the saddle!
+            var rOrigin = new Vector2(rReg.Source.Width * 0.5f, rReg.Source.Height * 0.86f);
+            var rFx = facing < 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+            float rSc = rig.RiderScale * uiScale;
+
+            float riderX = sx + rig.SaddleOffsetX * facing * uiScale;
+            float riderBob = isMoving ? MathF.Sin(animTime * 18f) * 1.4f * uiScale : 0f;
+            float riderY = gy + mPose.OffsetY * uiScale - rig.SaddleOffsetY * uiScale + riderBob;
+            float riderRot = mPose.Rotation * 0.65f + (isAttacking ? 0.14f * facing : 0.04f * facing);
+
+            batch.Draw(rReg, new Vector2(riderX, riderY), tint, riderRot, rOrigin,
+                new Vector2(rSc * (isAttacking ? 1.12f : 1f), rSc), rFx, 0f);
+        }
     }
 
     private void DrawHero(SpriteBatch batch, CombatSimulation sim, Entity e, float camX, float shakeY, float uiScale, float timeSec)
@@ -455,42 +625,41 @@ public sealed class NusantaraRenderer
         ref var hc = ref sim.World.Get<HeroComponent>(e);
         ref var vit = ref sim.World.Get<FighterVitals>(e);
         ref var st = ref sim.World.Get<FighterCombatState>(e);
-        var def = HeroCatalog.Get(hc.HeroId);
 
         float sx = (tr.X - camX) * uiScale;
         float sy = (tr.Z + shakeY) * uiScale;
         float gy = (tr.Z - tr.Y + shakeY) * uiScale;
 
         bool isMounted = st.MountedEntity != Entity.Null && sim.World.IsAlive(st.MountedEntity);
-
-        // Soft elliptical ground shadow scaled by air height
-        float shadowScale = Math.Clamp(1f - tr.Y / 210f, 0.4f, 1f);
-        DrawGroundShadow(batch, sx, sy + 2, (isMounted ? 30f : 20f) * shadowScale * uiScale);
-
-        // Draw Mount underneath rider if mounted!
-        float riderSeatOffset = 0f;
         if (isMounted)
         {
             ref var mc = ref sim.World.Get<MountComponent>(st.MountedEntity);
-            bool moving = st.Action == FighterAction.Walk;
-            var mPose = KeyframeAnimator.EvaluateMount(mc.MountId, mc.AnimTime, moving, tr.Facing);
-            var (mFile, mFrame) = MapMountSprite(mc.MountId, mPose.FrameIndex);
-            var mTex = LoadTexture("Sprites", mFile);
-            if (mTex != null)
+            bool moving = st.Action is FighterAction.Walk or FighterAction.Dash;
+            bool attacking = st.Action is FighterAction.MountAttack or FighterAction.LightAttack1 or FighterAction.HeavyAttack or FighterAction.Skill1 or FighterAction.Skill2 or FighterAction.Skill3;
+            DrawMountedHeroAndMount(batch, hc.HeroId, mc.MountId, sx, sy, tr.Y, tr.Facing, mc.AnimTime,
+                moving, attacking, st.HitFlashTimer > 0f, uiScale);
+
+            if (vit.Hp > 0f)
             {
-                var mReg = SliceStrip(mTex, mFrame);
-                var mOrigin = new Vector2(mReg.Source.Width * 0.5f, mReg.Source.Height - 4f);
-                var mFx = tr.Facing < 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
-                batch.Draw(mReg, new Vector2(sx, gy + mPose.OffsetY * uiScale), Color.White, mPose.Rotation, mOrigin,
-                    new Vector2(0.76f * uiScale * mPose.ScaleX, 0.76f * uiScale * mPose.ScaleY), mFx, 0f);
+                var rig = GetMountRig(mc.MountId);
+                string tag = hc.PlayerSlot == 0 ? "P1" : $"P{hc.PlayerSlot + 1}";
+                Color tagCol = hc.PlayerSlot == 0 ? Color.FromHex("#F2B705") : Color.FromHex("#38BDF8");
+                batch.DrawStringShadowed(BitmapFont.Default, tag,
+                    new Vector2(sx - 8 * uiScale, gy - (rig.BaseHoverY + rig.SaddleOffsetY + 74f) * uiScale), tagCol, 0.95f * uiScale);
             }
-            riderSeatOffset = 30f * uiScale;
+            return;
         }
 
-        // Draw Hand-Painted Rodin Hero Sprite driven by KeyframeAnimator!
+        // Standard on-foot Hero with smooth 4-frame Run Strip & keyframe combat animations!
+        float shadowScale = Math.Clamp(1f - tr.Y / 210f, 0.42f, 1f);
+        DrawGroundShadow(batch, sx, sy + 2, 21f * shadowScale * uiScale);
+
         var pose = KeyframeAnimator.EvaluateHero(st.Action, st.AnimTime, st.ActionTimer, st.ActionDuration, tr.Facing);
-        var tex = LoadTexture("Sprites", HeroSpriteFile(hc.HeroId));
-        Color tint = st.HitFlashTimer > 0f ? new Color(255, 195, 195, 255)
+        var tex = pose.UseRunStrip
+            ? (LoadTexture("Sprites", HeroRunStripFile(hc.HeroId)) ?? LoadTexture("Sprites", HeroCombatStripFile(hc.HeroId)))
+            : LoadTexture("Sprites", HeroCombatStripFile(hc.HeroId));
+
+        Color tint = st.HitFlashTimer > 0f ? new Color(255, 190, 190, 255)
             : st.ParryWindowTimer > 0f ? Color.FromHex("#A7F3D0")
             : Color.White;
 
@@ -498,9 +667,9 @@ public sealed class NusantaraRenderer
         {
             var reg = SliceStrip(tex, pose.FrameIndex);
             var origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - 4f);
-            float baseScale = 0.72f * uiScale;
+            float baseScale = GetHeroBaseScale(hc.HeroId, pose.UseRunStrip, pose.FrameIndex) * uiScale;
             var fx = tr.Facing < 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
-            var drawPos = new Vector2(sx + pose.OffsetX * uiScale, gy - riderSeatOffset + pose.OffsetY * uiScale);
+            var drawPos = new Vector2(sx + pose.OffsetX * uiScale, gy + pose.OffsetY * uiScale);
             batch.Draw(reg, drawPos, tint, pose.Rotation, origin,
                 new Vector2(baseScale * pose.ScaleX, baseScale * pose.ScaleY), fx, 0f);
         }
@@ -510,7 +679,7 @@ public sealed class NusantaraRenderer
         {
             Color aura = st.ParryWindowTimer > 0f ? Color.FromHex("#10B981") : Color.FromHex("#38BDF8");
             float ar = (34f + MathF.Sin(timeSec * 12f) * 3f) * uiScale;
-            batch.DrawCircle(new Vector2(sx, gy - riderSeatOffset - 36f * uiScale), ar, new Color(aura.R, aura.G, aura.B, (byte)220));
+            batch.DrawCircle(new Vector2(sx, gy - 38f * uiScale), ar, new Color(aura.R, aura.G, aura.B, (byte)220));
         }
 
         // Crisp player slot tag (P1 / P2 / P3 / P4)
@@ -519,7 +688,7 @@ public sealed class NusantaraRenderer
             string tag = hc.PlayerSlot == 0 ? "P1" : $"P{hc.PlayerSlot + 1}";
             Color tagCol = hc.PlayerSlot == 0 ? Color.FromHex("#F2B705") : Color.FromHex("#38BDF8");
             batch.DrawStringShadowed(BitmapFont.Default, tag,
-                new Vector2(sx - 8 * uiScale, gy - riderSeatOffset - 88 * uiScale), tagCol, 0.95f * uiScale);
+                new Vector2(sx - 8 * uiScale, gy - 96 * uiScale), tagCol, 0.95f * uiScale);
         }
     }
 
@@ -527,11 +696,13 @@ public sealed class NusantaraRenderer
     {
         ref var tr = ref sim.World.Get<Transform25D>(e);
         ref var mc = ref sim.World.Get<MountComponent>(e);
+        var rig = GetMountRig(mc.MountId);
+
         float sx = (tr.X - camX) * uiScale;
         float sy = (tr.Z + shakeY) * uiScale;
-        float gy = (tr.Z - tr.Y + shakeY) * uiScale;
+        float gy = (tr.Z - tr.Y - rig.BaseHoverY + shakeY) * uiScale;
 
-        DrawGroundShadow(batch, sx, sy + 2, 28f * uiScale);
+        DrawGroundShadow(batch, sx, sy + 2, rig.ShadowRadius * uiScale);
 
         var pose = KeyframeAnimator.EvaluateMount(mc.MountId, mc.AnimTime, false, tr.Facing);
         var (file, frame) = MapMountSprite(mc.MountId, pose.FrameIndex);
@@ -541,12 +712,13 @@ public sealed class NusantaraRenderer
             var reg = SliceStrip(tex, frame);
             var origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - 4f);
             var fx = tr.Facing < 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+            float sc = rig.MountScale * uiScale;
             batch.Draw(reg, new Vector2(sx, gy + pose.OffsetY * uiScale), Color.White, pose.Rotation, origin,
-                new Vector2(0.76f * uiScale * pose.ScaleX, 0.76f * uiScale * pose.ScaleY), fx, 0f);
+                new Vector2(sc * pose.ScaleX, sc * pose.ScaleY), fx, 0f);
         }
 
         // Floating golden [E] Mount prompt badge
-        float promptY = gy - 78f * uiScale + MathF.Sin(timeSec * 6f) * 4f;
+        float promptY = gy - 94f * uiScale + MathF.Sin(timeSec * 6f) * 4f;
         batch.FillRect(new Rect(sx - 18 * uiScale, promptY - 4, 36 * uiScale, 16 * uiScale), new Color(11, 9, 14, 210));
         batch.DrawRect(new Rect(sx - 18 * uiScale, promptY - 4, 36 * uiScale, 16 * uiScale), Color.FromHex("#F2B705"));
         batch.DrawStringShadowed(BitmapFont.Default, "[E]", new Vector2(sx - 11 * uiScale, promptY), Color.FromHex("#F2B705"), 0.95f * uiScale);
@@ -564,13 +736,20 @@ public sealed class NusantaraRenderer
         float sy = (tr.Z + shakeY) * uiScale;
         float gy = (tr.Z - tr.Y + shakeY) * uiScale;
 
-        // Ground shadow
-        float shadowR = (ec.EnemyId == EnemyId.MaharajaKalaNaga ? 56f : 21f * tr.Scale) * uiScale;
+        float visScale = GetEnemyVisualScale(ec.EnemyId, ec.IsBoss, ec.BossPhase, tr.Scale);
+
+        // Ground shadow scaled proportionally to enemy footprint (wide for Geng Motor motorcycle & Kala Naga!)
+        float shadowR = ec.EnemyId switch
+        {
+            EnemyId.MaharajaKalaNaga => (ec.BossPhase == 1 ? 42f : 64f) * uiScale,
+            EnemyId.GengMotor        => 48f * uiScale,
+            EnemyId.Genderuwo or EnemyId.NagaJawa or EnemyId.GarudaHitam => 36f * uiScale,
+            _                        => 22f * (visScale / 0.80f) * uiScale
+        };
         DrawGroundShadow(batch, sx, sy + 2, shadowR);
 
-        // New Game Plus Golden Aura ring
         if (ec.IsEliteGolden)
-            batch.DrawCircle(new Vector2(sx, sy), shadowR * 1.15f, new Color(242, 183, 5, 175));
+            batch.DrawCircle(new Vector2(sx, sy), shadowR * 0.95f, new Color(242, 183, 5, 175));
 
         Color tint = st.HitFlashTimer > 0f ? new Color(255, 165, 165, 255)
             : vit.Hp <= 0f ? new Color(255, 255, 255, 110)
@@ -584,36 +763,34 @@ public sealed class NusantaraRenderer
             {
                 var reg = SliceStrip(bTex, kPose.FrameIndex);
                 var origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - 6f);
-                // Boss raw sprites face LEFT naturally; flip horizontally when facing RIGHT!
                 var fx = tr.Facing > 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
-                float bossScale = (ec.BossPhase == 1 ? 0.72f : ec.BossPhase == 2 ? 0.90f : 0.98f) * uiScale;
+                float sc = visScale * uiScale;
                 batch.Draw(reg, new Vector2(sx + kPose.OffsetX * uiScale, gy + kPose.OffsetY * uiScale), tint, kPose.Rotation,
-                    origin, new Vector2(bossScale * kPose.ScaleX, bossScale * kPose.ScaleY), fx, 0f);
+                    origin, new Vector2(sc * kPose.ScaleX, sc * kPose.ScaleY), fx, 0f);
             }
             return;
         }
 
-        // Standard & Mythic Enemies (All 19 mapped to transparent Rodin sprites!)
-        var pose = KeyframeAnimator.EvaluateEnemy(st.Action, def.IsFloating, st.AnimTime, st.ActionTimer, st.ActionDuration, tr.Facing);
+        // All 19 calibrated Rodin Enemy sprites!
+        var pose = KeyframeAnimator.EvaluateEnemy(ec.EnemyId, st.Action, def.IsFloating, st.AnimTime, st.ActionTimer, st.ActionDuration, tr.Facing);
         var (file, frame) = MapEnemySprite(ec.EnemyId, st.Action == FighterAction.LightAttack1);
         var tex = LoadTexture("Sprites", file);
         if (tex != null)
         {
             var reg = SliceStrip(tex, frame);
             var origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - 4f);
-            // Enemy sprites face LEFT naturally; flip when facing RIGHT
             var fx = tr.Facing > 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
-            float eScale = 0.70f * tr.Scale * uiScale;
+            float sc = visScale * uiScale;
             batch.Draw(reg, new Vector2(sx + pose.OffsetX * uiScale, gy + pose.OffsetY * uiScale), tint, pose.Rotation,
-                origin, new Vector2(eScale * pose.ScaleX, eScale * pose.ScaleY), fx, 0f);
+                origin, new Vector2(sc * pose.ScaleX, sc * pose.ScaleY), fx, 0f);
         }
 
         // Compact world-space HP bar for damaged non-boss foes
         if (!ec.IsBoss && vit.Hp > 0f && vit.Hp < vit.MaxHp)
         {
-            float bw = 38f * tr.Scale * uiScale;
+            float bw = 42f * uiScale;
             float ratio = Math.Clamp(vit.Hp / vit.MaxHp, 0f, 1f);
-            float barY = gy - 78f * tr.Scale * uiScale;
+            float barY = gy - (104f * (visScale / 0.80f)) * uiScale;
             batch.FillRect(new Rect(sx - bw * 0.5f, barY, bw, 5 * uiScale), new Color(10, 10, 14, 220));
             batch.FillRect(new Rect(sx - bw * 0.5f, barY, bw * ratio, 5 * uiScale), Color.FromHex("#E63946"));
         }
@@ -626,7 +803,7 @@ public sealed class NusantaraRenderer
         float sx = (tr.X - camX) * uiScale;
         float sy = (tr.Z + shakeY) * uiScale;
 
-        DrawGroundShadow(batch, sx, sy + 2, 18f * uiScale);
+        DrawGroundShadow(batch, sx, sy + 2, 20f * uiScale);
 
         var pose = KeyframeAnimator.EvaluateNpc(npc.AnimTime, npc.CheerTimer > 0f);
         var tex = LoadTexture("Sprites", "npcs_nusantara.png");
@@ -635,17 +812,16 @@ public sealed class NusantaraRenderer
             var reg = SliceStrip(tex, (int)npc.Kind);
             var origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - 4f);
             var fx = tr.Facing < 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
-            float sc = 0.68f * uiScale;
+            float sc = 0.82f * uiScale; // Realistic human height matching heroes!
             batch.Draw(reg, new Vector2(sx, sy + pose.OffsetY * uiScale), Color.White, pose.Rotation, origin,
                 new Vector2(sc * pose.ScaleX, sc * pose.ScaleY), fx, 0f);
         }
 
-        // Cheering NPC speech bubble when comboing nearby!
         if (npc.CheerTimer > 0f && !string.IsNullOrEmpty(npc.ShoutText))
         {
             float bw = npc.ShoutText.Length * 7.2f * uiScale + 14;
             float bx = sx - bw * 0.5f;
-            float by = sy - 86 * uiScale;
+            float by = sy - 98 * uiScale;
             batch.FillRect(new Rect(bx, by, bw, 18 * uiScale), new Color(15, 11, 24, 215));
             batch.DrawRect(new Rect(bx, by, bw, 18 * uiScale), Color.FromHex("#10B981"));
             batch.DrawStringShadowed(BitmapFont.Default, npc.ShoutText, new Vector2(bx + 7, by + 4 * uiScale), Color.FromHex("#FEF08A"), 0.82f * uiScale);
@@ -659,20 +835,30 @@ public sealed class NusantaraRenderer
         float sx = (tr.X - camX) * uiScale;
         float sy = (tr.Z + shakeY) * uiScale;
 
-        DrawGroundShadow(batch, sx, sy + 2, 24f * uiScale);
+        int frame = p.Kind switch
+        {
+            PropKind.GerobakBakso or PropKind.WarungPecel => 0,
+            PropKind.PetiPusaka or PropKind.BatuCandi or PropKind.LenteraBambu => 1,
+            _ => 2
+        };
+
+        // Realistic proportions: Gerobak Bakso pushcart stands ~100px tall (near human height), Peti/Barrel ~55-64px!
+        float propScale = frame switch
+        {
+            0 => 1.04f, // Authentic Indonesian street food cart!
+            1 => 0.62f, // Ornate Majapahit treasure chest
+            _ => 0.64f  // Waist-high oil drum
+        };
+        float shadowR = frame == 0 ? 38f : 24f;
+        DrawGroundShadow(batch, sx, sy + 2, shadowR * uiScale);
+
         var tex = LoadTexture("Sprites", "props_pickups.png");
         if (tex != null)
         {
-            int frame = p.Kind switch
-            {
-                PropKind.GerobakBakso or PropKind.WarungPecel => 0,
-                PropKind.PetiPusaka or PropKind.BatuCandi or PropKind.LenteraBambu => 1,
-                _ => 2
-            };
             var reg = SliceStrip(tex, frame);
             var origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - 4f);
             Color tint = p.HitFlash > 0f ? new Color(255, 185, 140, 255) : Color.White;
-            float sc = (frame == 0 ? 0.72f : 0.62f) * uiScale;
+            float sc = propScale * uiScale;
             batch.Draw(reg, new Vector2(sx, sy), tint, 0f, origin, new Vector2(sc, sc), SpriteEffects.None, 0f);
         }
     }
@@ -692,9 +878,9 @@ public sealed class NusantaraRenderer
             var tex = LoadTexture("Sprites", "props_pickups.png");
             if (tex != null)
             {
-                var reg = SliceStrip(tex, 3); // Steaming Nasi Goreng + Sate Ayam + Es Cendol platter!
+                var reg = SliceStrip(tex, 3);
                 var origin = new Vector2(reg.Source.Width * 0.5f, reg.Source.Height - 4f);
-                float sc = 0.44f * uiScale;
+                float sc = 0.46f * uiScale;
                 batch.Draw(reg, new Vector2(sx, sy), Color.White, 0f, origin, new Vector2(sc, sc), SpriteEffects.None, 0f);
                 return;
             }
@@ -714,7 +900,7 @@ public sealed class NusantaraRenderer
 
         switch (pr.VisualKind)
         {
-            case 2: // Spinning golden Kampak Naga 212!
+            case 2:
                 float ang = timeSec * 22f;
                 Vector2 a = new(sx + MathF.Cos(ang) * 18 * uiScale, sy + MathF.Sin(ang) * 18 * uiScale);
                 Vector2 b = new(sx - MathF.Cos(ang) * 18 * uiScale, sy - MathF.Sin(ang) * 18 * uiScale);
@@ -722,11 +908,11 @@ public sealed class NusantaraRenderer
                 batch.DrawLine(a, b, Color.White);
                 batch.FillCircle(new Vector2(sx, sy), 7 * uiScale, Color.FromHex("#FEF08A"));
                 break;
-            case 3: // Flying enchanted glowing Skripsi Book!
+            case 3:
                 batch.FillRect(new Rect(sx - 11 * uiScale, sy - 8 * uiScale, 22 * uiScale, 16 * uiScale), Color.FromHex("#FEF3C7"));
                 batch.DrawRect(new Rect(sx - 11 * uiScale, sy - 8 * uiScale, 22 * uiScale, 16 * uiScale), Color.FromHex("#F59E0B"));
                 break;
-            case 4: // Gaban blazing Photon Beam!
+            case 4:
                 batch.FillRect(new Rect(sx - 28 * uiScale, sy - 5 * uiScale, 56 * uiScale, 10 * uiScale), pr.Color);
                 batch.FillRect(new Rect(sx - 24 * uiScale, sy - 2 * uiScale, 48 * uiScale, 4 * uiScale), Color.White);
                 break;
@@ -741,7 +927,7 @@ public sealed class NusantaraRenderer
     {
         var glowReg = new TextureRegion(_glowTex);
 
-        // 1. Hero & Boss Dynamic Rim-Aura Halos
+        // 1. Subtle Hero Rim-Aura Halos
         for (int i = 0; i < sim.HeroEntities.Count; i++)
         {
             var he = sim.HeroEntities[i];
@@ -751,13 +937,13 @@ public sealed class NusantaraRenderer
             ref var vit = ref sim.World.Get<FighterVitals>(he);
             var def = HeroCatalog.Get(hc.HeroId);
             float sx = (tr.X - camX) * uiScale;
-            float sy = (tr.Z - tr.Y - 34f + shakeY) * uiScale;
-            float r = (vit.UltimateGauge >= 100f ? 52f + MathF.Sin(timeSec * 9f) * 8f : 32f) * uiScale;
+            float sy = (tr.Z - tr.Y - 36f + shakeY) * uiScale;
+            float r = (vit.UltimateGauge >= 100f ? 52f + MathF.Sin(timeSec * 9f) * 8f : 30f) * uiScale;
             batch.DrawStretched(glowReg, new Vector2(sx - r, sy - r), new Vector2(r * 2, r * 2),
-                new Color(def.WeaponGlow.R, def.WeaponGlow.G, def.WeaponGlow.B, vit.UltimateGauge >= 100f ? (byte)110 : (byte)48));
+                new Color(def.WeaponGlow.R, def.WeaponGlow.G, def.WeaponGlow.B, vit.UltimateGauge >= 100f ? (byte)105 : (byte)40));
         }
 
-        // 2. THICK TAPERED PLASMA WEAPON SLASH RIBBONS!
+        // 2. Thick Tapered Luminous Plasma Weapon Slash Ribbons
         for (int i = 0; i < sim.SlashArcs.Count; i++)
         {
             var s = sim.SlashArcs[i];
@@ -784,14 +970,13 @@ public sealed class NusantaraRenderer
                 var outerCol = new Color(s.Color.R, s.Color.G, s.Color.B, (byte)(alpha * 225));
                 batch.FillQuad(out0, out1, in1, in0, outerCol, 0f);
 
-                // Hot white inner plasma core ribbon
                 Vector2 core0 = new(sx + MathF.Cos(a0) * (rad - thick0 * 0.42f), sy + MathF.Sin(a0) * (rad - thick0 * 0.42f) * 0.56f);
                 Vector2 core1 = new(sx + MathF.Cos(a1) * (rad - thick1 * 0.42f), sy + MathF.Sin(a1) * (rad - thick1 * 0.42f) * 0.56f);
                 batch.FillQuad(out0, out1, core1, core0, new Color(255, 255, 255, (int)(alpha * 195)), 0f);
             }
         }
 
-        // 3. ANIME HIT-IMPACT STARBURST CROSS-FLARES!
+        // 3. Anime Hit-Impact Starburst Cross-Flares
         for (int i = 0; i < sim.ImpactFlares.Count; i++)
         {
             var fl = sim.ImpactFlares[i];
@@ -803,7 +988,6 @@ public sealed class NusantaraRenderer
             batch.DrawStretched(glowReg, new Vector2(sx - r, sy - r), new Vector2(r * 2, r * 2),
                 new Color(fl.Color.R, fl.Color.G, fl.Color.B, (byte)(alpha * 185)));
 
-            // 4-point sharp anime hit starburst rays
             for (int arm = 0; arm < 4; arm++)
             {
                 float ang = fl.Angle + arm * (MathF.PI * 0.5f);
@@ -815,7 +999,7 @@ public sealed class NusantaraRenderer
             }
         }
 
-        // 4. CRACKLING ELECTRIC / VOLCANIC LIGHTNING BOLTS!
+        // 4. Crackling Electric / Volcanic Lightning Bolts
         for (int i = 0; i < sim.EnergyBolts.Count; i++)
         {
             var b = sim.EnergyBolts[i];
@@ -836,7 +1020,7 @@ public sealed class NusantaraRenderer
             }
         }
 
-        // 5. EXPANDING GROUND SHOCKWAVE RINGS!
+        // 5. Expanding Ground Shockwave Rings
         for (int i = 0; i < sim.Shockwaves.Count; i++)
         {
             var sw = sim.Shockwaves[i];
@@ -864,7 +1048,6 @@ public sealed class NusantaraRenderer
                     float ry = ((i * 51.7f + timeSec * 560f) % h);
                     batch.DrawLine(new Vector2(rx, ry), new Vector2(rx - 8f * uiScale, ry + 22f * uiScale), new Color(165, 215, 255, 125));
                 }
-                // Live rain puddle splash rings on the wet road!
                 for (int i = 0; i < 12; i++)
                 {
                     float cycle = ((timeSec * 2.4f + i * 0.37f) % 1f);
@@ -899,7 +1082,7 @@ public sealed class NusantaraRenderer
             case WeatherKind.EruptingInferno:
                 for (int i = 0; i < 60; i++)
                 {
-                    float depth = i % 3 == 0 ? 1.35f : 0.7f; // Foreground parallax depth sparks!
+                    float depth = i % 3 == 0 ? 1.35f : 0.7f;
                     float ex = ((i * 99.2f - timeSec * 72f * depth) % w + w) % w;
                     float ey = ((i * 67.4f - timeSec * 88f * depth) % h + h) % h;
                     float sz = (3.5f * depth) * uiScale;
@@ -938,7 +1121,6 @@ public sealed class NusantaraRenderer
 
     private void DrawWayangUltimateCutIn(SpriteBatch batch, int w, int h, float uiScale, CombatSimulation sim, float timeSec)
     {
-        // Signature Element: Backlit Wayang Kulit Golden-Crimson Shadow Theater Cut-In with Real Painted Hero Art!
         batch.FillRect(new Rect(0, 0, w, h), new Color(11, 9, 14, 215));
         float bandTop = h * 0.21f;
         float bandH = h * 0.50f;
@@ -947,7 +1129,6 @@ public sealed class NusantaraRenderer
         batch.FillRect(new Rect(0, bandTop, w, 5), Color.FromHex("#F2B705"));
         batch.FillRect(new Rect(0, bandTop + bandH - 5, w, 5), Color.FromHex("#F2B705"));
 
-        // Diagonal arcade speedlines across the crimson band
         for (int s = 0; s < 14; s++)
         {
             float ly = bandTop + 12 + (s * 19f * uiScale) % (bandH - 24);
@@ -955,7 +1136,6 @@ public sealed class NusantaraRenderer
             batch.FillRect(new Rect(lx, ly, 95 * uiScale, 2.2f), new Color(254, 240, 138, 70));
         }
 
-        // Golden Garuda Sunburst Mandala rays behind portrait
         Vector2 center = new(126f * uiScale, bandTop + bandH * 0.5f);
         batch.FillCircle(center, 78f * uiScale, Color.FromHex("#FDE047"));
         for (int r = 0; r < 18; r++)
@@ -964,7 +1144,6 @@ public sealed class NusantaraRenderer
             batch.DrawLine(center, center + new Vector2(MathF.Cos(ang) * 180f * uiScale, MathF.Sin(ang) * 180f * uiScale), Color.FromHex("#F2B705"));
         }
 
-        // Real Rodin Painted Hero Portrait framed in Double-Bezel Majapahit Gold!
         var heroDef = HeroCatalog.Get(sim.WayangCutInHero);
         var portraitTex = LoadTexture("Backdrops", heroDef.PortraitAsset);
         if (portraitTex != null)

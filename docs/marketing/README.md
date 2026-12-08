@@ -43,27 +43,31 @@ Real, unretouched screenshots captured directly from the running `.NET 10 + Aval
 
 ### 1. Rainy Dusk Combat in Kampung Kumuh Jakarta (Stage 01)
 ![Jakarta Combat](../screenshots/gameplay_jakarta.png)
-> **What's happening**: A 4-hero co-op squad (*Wiro Sableng*, *Joni STM*, *Gaban*, and *Habib Sorban*) clashes against a possessed *Preman*, *Geng Motor*, hopping *Pocong*, and towering *Genderuwo* on rain-slicked neon Jakarta asphalt. Notice the live rain puddle splash rings, luminous crescent weapon slash ribbon, cheering *Abang Bakso* NPC on the sidewalk, rideable *Kuda Sandelwood*, and destructible *Gerobak Bakso* cart!
+> **What's happening**: A 4-hero co-op squad (*Wiro Sableng*, *Joni STM*, *Gaban*, and *Habib Sorban*) charges in smooth 4-frame run cycles against a possessed *Preman*, realistically proportioned *Geng Motor* biker, hopping *Pocong*, and towering *Genderuwo* across seamlessly scrolling rain-slicked Jakarta asphalt. Notice the live rain puddle splash rings, luminous crescent weapon slash ribbon, cheering *Abang Bakso* NPC on the sidewalk, rideable *Kuda Sandelwood*, and destructible *Gerobak Bakso* cart!
 
-### 2. Final Boss: Maharaja Kala Naga Phase 3 — Volcanic Eruption + Live HUD
+### 2. Mounted Combat Action: Seated Hero vs Full-Sized Geng Motor
+![Mounted Combat](../screenshots/gameplay_mounted_combat.png)
+> **What's happening**: *Wiro Sableng* rides **Kuda Sandelwood** in a bespoke seated riding stance, cleaving with *Kapak Naga Geni 212* head-to-head against a full-scale flaming **Geng Motor** motorcycle, *Preman*, and *Genderuwo*, while **Kerbau Raksasa** stands ready to mount (`[E]`) on the left!
+
+### 3. Final Boss: Maharaja Kala Naga Phase 3 — Volcanic Eruption + Live HUD
 ![Live HUD vs Maharaja Kala Naga](../screenshots/ui_gameplay_hud.png)
 > **What's happening**: Inside *Istana Kegelapan* (Stage 10), **Maharaja Kala Naga** has transformed into **Phase 3: Naga + Gunung Meletus**, breathing molten lava across the cracked obsidian stone bridge! The live Avalonia Double-Bezel HUD tracks 3 active squad heroes, multi-phase Boss HP, Stylish Rank (`D → SSS: GARUDA!`), and prompt for the soaring **Garuda Muda** mount while *Mbah Guru* watches with his sacred lantern staff.
 
-### 3. Signature Move: Wayang Shadow-Theater Ultimate Cut-In
+### 4. Signature Move: Wayang Shadow-Theater Ultimate Cut-In
 ![Wayang Ultimate Cut-In](../screenshots/gameplay_wayang_ultimate.png)
 > **What's happening**: Unleashing an Ultimate at 100% Garuda Gauge snaps the screen into a backlit Majapahit **Wayang Shadow-Theater Cut-In** framing the hero's hand-painted portrait inside a rotating golden sunburst before unleashing an arena-wide finisher (*Wiro Sableng — Matahari Naga 212*).
 
-### 4. Interactive Hand-Painted Nusantara Archipelago Map (10 Main Stages + Secret Stage)
+### 5. Interactive Hand-Painted Nusantara Archipelago Map (10 Main Stages + Secret Stage)
 ![Nusantara Archipelago Map](../screenshots/ui_stage_map.png)
 > **What's happening**: Players chart their journey across a bespoke illuminated fantasy map of Indonesia — from *Kampung Kumuh Jakarta (01)* and *Hutan Kalimantan (04)* to *Borobudur (05)*, *Pantai Selatan (06)*, *Istana Kegelapan (10)*, and the hidden celestial trial **★ KAHYANGAN GARUDA (11)**.
 
-### 5. Title Screen & Animated Opening Story Prologue
+### 6. Title Screen & Animated Opening Story Prologue
 | Main Title Screen | Animated Opening Story Cinematic |
 |---|---|
 | ![Title Screen](../screenshots/ui_title.png) | ![Story Prologue](../screenshots/ui_story_cinematic.png) |
 | *Double-Bezel Nusantara editorial UI with instant `ID / EN` bilingual switch and Syubadubin Studios attribution.* | *Multi-act animated Ken Burns prologue with bilingual typewriter narration depicting the crimson rift tearing open above Monas.* |
 
-### 6. Five Heroes, 4P Squad Setup & Classic Side-Scrolling Arcade Credits
+### 7. Five Heroes, 4P Squad Setup & Classic Side-Scrolling Arcade Credits
 | Hero Select, 4P Squad & 5 Game Modes | Side-Scrolling Arcade Credits March |
 |---|---|
 | ![Hero Select](../screenshots/ui_hero_select.png) | ![Side-Scrolling Credits](../screenshots/gameplay_credits.png) |

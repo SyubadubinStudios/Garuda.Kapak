@@ -6,7 +6,7 @@ namespace GarudaKapak.Core.World;
 /// <summary>
 /// Evaluated pose returned by the Keyframe Animation Rig:
 /// selects the active hand-painted Rodin sprite keyframe PLUS smooth eased squash/stretch,
-/// tilt rotation, and positional offset curves.
+/// tilt rotation, positional offset curves, and whether to sample the dedicated 4-frame Run Strip.
 /// </summary>
 public readonly record struct KeyframePose(
     int FrameIndex,
@@ -14,7 +14,8 @@ public readonly record struct KeyframePose(
     float ScaleY,
     float Rotation,
     float OffsetX,
-    float OffsetY);
+    float OffsetY,
+    bool UseRunStrip = false);
 
 public sealed class FloatCurve
 {
@@ -65,57 +66,66 @@ public sealed class FloatCurve
 
 /// <summary>
 /// Allocation-free Keyframe Animation Library built on Blitz.Net.Animation.Keyframe&lt;float&gt; and Ease.
-/// Drives expressive breathing, run gallop squash/stretch, attack anticipation &amp; follow-through,
-/// aerial jump arcs, mount wing/gallop cycles, 3-phase Kala Naga boss animations, and cheering NPCs.
+/// Drives genuine 4-frame hero run cycles, seated mount riding synchronization, subtle natural squash/stretch,
+/// attack anticipation &amp; follow-through, 3-phase Maharaja Kala Naga dragon heave, and cheering NPCs.
 /// </summary>
 public static class KeyframeAnimator
 {
-    // --- HERO IDLE (Breathing cadence) ---
+    // --- HERO IDLE (Subtle natural breathing cadence) ---
     private static readonly FloatCurve IdleScaleX = new(true,
-        new(0.00f, 1.00f, Ease.InOutSine), new(0.55f, 1.035f, Ease.InOutSine), new(1.10f, 1.00f, Ease.InOutSine));
+        new(0.00f, 1.00f, Ease.InOutSine), new(0.60f, 1.022f, Ease.InOutSine), new(1.20f, 1.00f, Ease.InOutSine));
     private static readonly FloatCurve IdleScaleY = new(true,
-        new(0.00f, 1.00f, Ease.InOutSine), new(0.55f, 0.965f, Ease.InOutSine), new(1.10f, 1.00f, Ease.InOutSine));
+        new(0.00f, 1.00f, Ease.InOutSine), new(0.60f, 0.978f, Ease.InOutSine), new(1.20f, 1.00f, Ease.InOutSine));
 
-    // --- RUN / WALK CYCLE (Dynamic stride bounce + forward lean) ---
+    // --- SMOOTH 4-FRAME RUN CYCLE (Natural foot-contact stride rhythm, no janky hopping!) ---
     private static readonly FloatCurve WalkOffsetY = new(true,
-        new(0.00f, 0f, Ease.OutQuad), new(0.14f, -7.5f, Ease.InCubic), new(0.28f, 0f, Ease.OutQuad),
-        new(0.42f, -6.5f, Ease.InCubic), new(0.56f, 0f, Ease.Linear));
+        new(0.00f, 0.0f, Ease.OutQuad), new(0.11f, -3.2f, Ease.InOutSine), new(0.22f, 0.5f, Ease.OutQuad),
+        new(0.33f, -3.0f, Ease.InOutSine), new(0.44f, 0.0f, Ease.Linear));
     private static readonly FloatCurve WalkScaleX = new(true,
-        new(0.00f, 1.06f, Ease.OutQuad), new(0.14f, 0.94f, Ease.InOutSine), new(0.28f, 1.07f, Ease.OutQuad),
-        new(0.42f, 0.95f, Ease.InOutSine), new(0.56f, 1.06f, Ease.Linear));
+        new(0.00f, 1.025f, Ease.InOutSine), new(0.11f, 0.980f, Ease.InOutSine), new(0.22f, 1.025f, Ease.InOutSine),
+        new(0.33f, 0.980f, Ease.InOutSine), new(0.44f, 1.025f, Ease.Linear));
     private static readonly FloatCurve WalkScaleY = new(true,
-        new(0.00f, 0.94f, Ease.OutQuad), new(0.14f, 1.07f, Ease.InOutSine), new(0.28f, 0.93f, Ease.OutQuad),
-        new(0.42f, 1.06f, Ease.InOutSine), new(0.56f, 0.94f, Ease.Linear));
+        new(0.00f, 0.975f, Ease.InOutSine), new(0.11f, 1.022f, Ease.InOutSine), new(0.22f, 0.975f, Ease.InOutSine),
+        new(0.33f, 1.022f, Ease.InOutSine), new(0.44f, 0.975f, Ease.Linear));
     private static readonly FloatCurve WalkLean = new(true,
-        new(0.00f, 0.05f, Ease.InOutSine), new(0.28f, 0.11f, Ease.InOutSine), new(0.56f, 0.05f, Ease.InOutSine));
+        new(0.00f, 0.035f, Ease.InOutSine), new(0.22f, 0.065f, Ease.InOutSine), new(0.44f, 0.035f, Ease.InOutSine));
+
+    // --- ENEMY WALK CYCLE ---
+    private static readonly FloatCurve EnemyWalkY = new(true,
+        new(0.00f, 0.0f, Ease.OutQuad), new(0.15f, -4.5f, Ease.InCubic), new(0.30f, 0.0f, Ease.OutQuad),
+        new(0.45f, -4.2f, Ease.InCubic), new(0.60f, 0.0f, Ease.Linear));
 
     // --- ATTACK ANTICIPATION -> STRIKE POP -> FOLLOW THROUGH (normalized 0..1) ---
     private static readonly FloatCurve AttackScaleX = new(false,
-        new(0.00f, 0.88f, Ease.OutQuad), new(0.22f, 1.24f, Ease.OutBack), new(0.65f, 1.06f, Ease.OutCubic), new(1.00f, 1.00f, Ease.Linear));
+        new(0.00f, 0.92f, Ease.OutQuad), new(0.24f, 1.16f, Ease.OutBack), new(0.68f, 1.04f, Ease.OutCubic), new(1.00f, 1.00f, Ease.Linear));
     private static readonly FloatCurve AttackScaleY = new(false,
-        new(0.00f, 1.12f, Ease.OutQuad), new(0.22f, 0.88f, Ease.OutBack), new(0.65f, 0.98f, Ease.OutCubic), new(1.00f, 1.00f, Ease.Linear));
+        new(0.00f, 1.07f, Ease.OutQuad), new(0.24f, 0.92f, Ease.OutBack), new(0.68f, 0.98f, Ease.OutCubic), new(1.00f, 1.00f, Ease.Linear));
     private static readonly FloatCurve AttackLungeX = new(false,
-        new(0.00f, -6f, Ease.OutQuad), new(0.24f, 14f, Ease.OutCubic), new(0.70f, 6f, Ease.OutQuad), new(1.00f, 0f, Ease.Linear));
+        new(0.00f, -4f, Ease.OutQuad), new(0.24f, 11f, Ease.OutCubic), new(0.72f, 4f, Ease.OutQuad), new(1.00f, 0f, Ease.Linear));
     private static readonly FloatCurve AttackRot = new(false,
-        new(0.00f, -0.14f, Ease.OutQuad), new(0.24f, 0.16f, Ease.OutBack), new(0.75f, 0.04f, Ease.OutQuad), new(1.00f, 0f, Ease.Linear));
+        new(0.00f, -0.09f, Ease.OutQuad), new(0.24f, 0.11f, Ease.OutBack), new(0.75f, 0.03f, Ease.OutQuad), new(1.00f, 0f, Ease.Linear));
 
     // --- HURT / KNOCKBACK RECOIL ---
     private static readonly FloatCurve HurtScaleX = new(false,
-        new(0.00f, 0.82f, Ease.OutQuad), new(0.35f, 1.10f, Ease.OutCubic), new(1.00f, 1.00f, Ease.Linear));
+        new(0.00f, 0.86f, Ease.OutQuad), new(0.35f, 1.08f, Ease.OutCubic), new(1.00f, 1.00f, Ease.Linear));
     private static readonly FloatCurve HurtRot = new(false,
-        new(0.00f, -0.26f, Ease.OutCubic), new(1.00f, 0f, Ease.Linear));
+        new(0.00f, -0.22f, Ease.OutCubic), new(1.00f, 0f, Ease.Linear));
 
     // --- NPC CHEER BOUNCE ---
     private static readonly FloatCurve NpcBounceY = new(true,
-        new(0.00f, 0f, Ease.OutQuad), new(0.18f, -11f, Ease.InCubic), new(0.36f, 0f, Ease.OutQuad), new(0.62f, 0f, Ease.Linear));
+        new(0.00f, 0f, Ease.OutQuad), new(0.18f, -9f, Ease.InCubic), new(0.36f, 0f, Ease.OutQuad), new(0.65f, 0f, Ease.Linear));
     private static readonly FloatCurve NpcStretchY = new(true,
-        new(0.00f, 0.91f, Ease.OutQuad), new(0.18f, 1.11f, Ease.InCubic), new(0.36f, 0.90f, Ease.OutQuad), new(0.62f, 1.00f, Ease.Linear));
+        new(0.00f, 0.93f, Ease.OutQuad), new(0.18f, 1.08f, Ease.InCubic), new(0.36f, 0.93f, Ease.OutQuad), new(0.65f, 1.00f, Ease.Linear));
 
     // --- MOUNT GALLOP / HOVER ---
     private static readonly FloatCurve MountGallopY = new(true,
-        new(0.00f, 0f, Ease.OutQuad), new(0.16f, -9f, Ease.InOutSine), new(0.34f, 0f, Ease.OutQuad));
+        new(0.00f, 0f, Ease.OutQuad), new(0.17f, -6.5f, Ease.InOutSine), new(0.35f, 0f, Ease.OutQuad));
     private static readonly FloatCurve MountTilt = new(true,
-        new(0.00f, -0.07f, Ease.InOutSine), new(0.17f, 0.08f, Ease.InOutSine), new(0.34f, -0.07f, Ease.InOutSine));
+        new(0.00f, -0.045f, Ease.InOutSine), new(0.175f, 0.055f, Ease.InOutSine), new(0.35f, -0.045f, Ease.InOutSine));
+    private static readonly FloatCurve MountStrideScaleX = new(true,
+        new(0.00f, 1.035f, Ease.InOutSine), new(0.175f, 0.965f, Ease.InOutSine), new(0.35f, 1.035f, Ease.InOutSine));
+    private static readonly FloatCurve MountStrideScaleY = new(true,
+        new(0.00f, 0.965f, Ease.InOutSine), new(0.175f, 1.035f, Ease.InOutSine), new(0.35f, 0.965f, Ease.InOutSine));
 
     public static KeyframePose EvaluateHero(FighterAction action, float animTime, float actionTimer, float actionDuration, int facing)
     {
@@ -124,36 +134,38 @@ public static class KeyframeAnimator
         return action switch
         {
             FighterAction.Walk => new KeyframePose(
-                FrameIndex: ((int)(animTime * 8.5f) % 2 == 0) ? 1 : 0,
+                FrameIndex: ((int)(animTime * 9.2f)) % 4,
                 ScaleX: WalkScaleX.Evaluate(animTime),
                 ScaleY: WalkScaleY.Evaluate(animTime),
                 Rotation: WalkLean.Evaluate(animTime) * facing,
                 OffsetX: 0f,
-                OffsetY: WalkOffsetY.Evaluate(animTime)),
+                OffsetY: WalkOffsetY.Evaluate(animTime),
+                UseRunStrip: true),
 
             FighterAction.Dash => new KeyframePose(
-                FrameIndex: 1,
-                ScaleX: 1.24f,
-                ScaleY: 0.84f,
-                Rotation: 0.22f * facing,
-                OffsetX: 6f * facing,
-                OffsetY: -4f),
+                FrameIndex: ((int)(animTime * 14f)) % 4,
+                ScaleX: 1.14f,
+                ScaleY: 0.90f,
+                Rotation: 0.16f * facing,
+                OffsetX: 5f * facing,
+                OffsetY: -3f,
+                UseRunStrip: true),
 
             FighterAction.Jump => new KeyframePose(
                 FrameIndex: 3,
-                ScaleX: 0.94f,
-                ScaleY: 1.08f,
-                Rotation: 0.06f * facing,
+                ScaleX: 0.96f,
+                ScaleY: 1.05f,
+                Rotation: 0.05f * facing,
                 OffsetX: 0f,
                 OffsetY: 0f),
 
             FighterAction.AirAttack => new KeyframePose(
-                FrameIndex: norm < 0.45f ? 3 : 2,
-                ScaleX: AttackScaleX.Evaluate(norm) * 1.06f,
+                FrameIndex: norm < 0.42f ? 3 : 2,
+                ScaleX: AttackScaleX.Evaluate(norm) * 1.04f,
                 ScaleY: AttackScaleY.Evaluate(norm),
-                Rotation: AttackRot.Evaluate(norm) * facing * 1.4f,
+                Rotation: AttackRot.Evaluate(norm) * facing * 1.25f,
                 OffsetX: AttackLungeX.Evaluate(norm) * facing,
-                OffsetY: -4f),
+                OffsetY: -3f),
 
             FighterAction.LightAttack1 or FighterAction.LightAttack2 or FighterAction.LightAttack3
                 or FighterAction.HeavyAttack or FighterAction.MountAttack or FighterAction.GrabThrow => new KeyframePose(
@@ -167,27 +179,27 @@ public static class KeyframeAnimator
             FighterAction.Skill1 or FighterAction.Skill2 or FighterAction.Skill3 or FighterAction.Skill4
                 or FighterAction.TeamCombo or FighterAction.Ultimate or FighterAction.CounterFlash => new KeyframePose(
                 FrameIndex: norm < 0.35f ? 3 : 2,
-                ScaleX: AttackScaleX.Evaluate(norm) * 1.12f,
-                ScaleY: AttackScaleY.Evaluate(norm) * 1.05f,
-                Rotation: AttackRot.Evaluate(norm) * facing * 1.2f,
-                OffsetX: AttackLungeX.Evaluate(norm) * facing * 1.2f,
-                OffsetY: -6f * MathF.Sin(norm * MathF.PI)),
+                ScaleX: AttackScaleX.Evaluate(norm) * 1.08f,
+                ScaleY: AttackScaleY.Evaluate(norm) * 1.03f,
+                Rotation: AttackRot.Evaluate(norm) * facing * 1.15f,
+                OffsetX: AttackLungeX.Evaluate(norm) * facing * 1.15f,
+                OffsetY: -5f * MathF.Sin(norm * MathF.PI)),
 
             FighterAction.Hurt or FighterAction.Launched or FighterAction.Knockdown => new KeyframePose(
                 FrameIndex: 3,
                 ScaleX: HurtScaleX.Evaluate(norm),
-                ScaleY: 0.92f,
+                ScaleY: 0.94f,
                 Rotation: HurtRot.Evaluate(norm) * facing,
                 OffsetX: -5f * facing,
                 OffsetY: 0f),
 
             FighterAction.Dead => new KeyframePose(
                 FrameIndex: 0,
-                ScaleX: 1.15f,
-                ScaleY: 0.32f,
-                Rotation: -1.45f * facing,
+                ScaleX: 1.12f,
+                ScaleY: 0.34f,
+                Rotation: -1.42f * facing,
                 OffsetX: 0f,
-                OffsetY: 16f),
+                OffsetY: 14f),
 
             _ => new KeyframePose(
                 FrameIndex: 0,
@@ -199,10 +211,10 @@ public static class KeyframeAnimator
         };
     }
 
-    public static KeyframePose EvaluateEnemy(FighterAction action, bool isFloating, float animTime, float actionTimer, float actionDuration, int facing)
+    public static KeyframePose EvaluateEnemy(EnemyId id, FighterAction action, bool isFloating, float animTime, float actionTimer, float actionDuration, int facing)
     {
         float norm = actionDuration > 0.001f ? Math.Clamp(1f - actionTimer / actionDuration, 0f, 1f) : 0f;
-        float floatBob = isFloating ? MathF.Sin(animTime * 4.5f) * 7f : 0f;
+        float floatBob = isFloating ? MathF.Sin(animTime * 4.2f) * 6f : 0f;
 
         if (action == FighterAction.LightAttack1)
         {
@@ -220,21 +232,29 @@ public static class KeyframeAnimator
             return new KeyframePose(
                 FrameIndex: 0,
                 ScaleX: HurtScaleX.Evaluate(norm),
-                ScaleY: 0.90f,
+                ScaleY: 0.92f,
                 Rotation: HurtRot.Evaluate(norm) * facing,
-                OffsetX: -6f * facing,
+                OffsetX: -5f * facing,
                 OffsetY: floatBob);
+        }
+
+        // Geng Motor motorcycle vibrates smoothly on its suspension & tilts into charge!
+        if (id == EnemyId.GengMotor)
+        {
+            float engineVib = MathF.Sin(animTime * 36f) * 1.1f;
+            float wheelie = action == FighterAction.Walk ? -0.055f * facing : 0f;
+            return new KeyframePose(0, 1.0f, 1.0f + MathF.Sin(animTime * 36f) * 0.015f, wheelie, 0f, engineVib);
         }
 
         if (action == FighterAction.Walk)
         {
             return new KeyframePose(
                 FrameIndex: 0,
-                ScaleX: WalkScaleX.Evaluate(animTime * 0.9f),
-                ScaleY: WalkScaleY.Evaluate(animTime * 0.9f),
-                Rotation: WalkLean.Evaluate(animTime * 0.9f) * facing,
+                ScaleX: WalkScaleX.Evaluate(animTime * 0.85f),
+                ScaleY: WalkScaleY.Evaluate(animTime * 0.85f),
+                Rotation: WalkLean.Evaluate(animTime * 0.85f) * facing,
                 OffsetX: 0f,
-                OffsetY: isFloating ? floatBob : WalkOffsetY.Evaluate(animTime * 0.9f) * 0.7f);
+                OffsetY: isFloating ? floatBob : EnemyWalkY.Evaluate(animTime * 0.9f));
         }
 
         return new KeyframePose(
@@ -256,10 +276,10 @@ public static class KeyframeAnimator
             _ => 3
         };
 
-        float heave = MathF.Sin(animTime * (phase == 3 ? 5.2f : 3.2f));
-        float scaleX = phase >= 2 ? 1f + heave * 0.045f : IdleScaleX.Evaluate(animTime);
-        float scaleY = phase >= 2 ? 1f - heave * 0.045f : IdleScaleY.Evaluate(animTime);
-        float offsetY = phase >= 2 ? heave * 6f - 4f : 0f;
+        float heave = MathF.Sin(animTime * (phase == 3 ? 4.8f : 3.0f));
+        float scaleX = phase >= 2 ? 1f + heave * 0.035f : IdleScaleX.Evaluate(animTime);
+        float scaleY = phase >= 2 ? 1f - heave * 0.035f : IdleScaleY.Evaluate(animTime);
+        float offsetY = phase >= 2 ? heave * 5f - 3f : 0f;
 
         if (action == FighterAction.LightAttack1)
         {
@@ -267,7 +287,7 @@ public static class KeyframeAnimator
             scaleY *= AttackScaleY.Evaluate(norm);
         }
 
-        return new KeyframePose(frame, scaleX, scaleY, (action == FighterAction.LightAttack1 ? AttackRot.Evaluate(norm) : heave * 0.04f) * facing,
+        return new KeyframePose(frame, scaleX, scaleY, (action == FighterAction.LightAttack1 ? AttackRot.Evaluate(norm) : heave * 0.03f) * facing,
             action == FighterAction.LightAttack1 ? AttackLungeX.Evaluate(norm) * facing : 0f, offsetY);
     }
 
@@ -276,21 +296,21 @@ public static class KeyframeAnimator
         bool aerial = id is MountId.GarudaMuda or MountId.NagaLautSelatan;
         if (aerial)
         {
-            int flap = ((int)(animTime * 5.5f)) % 2;
-            float hover = MathF.Sin(animTime * 5.5f) * 7f;
-            return new KeyframePose(flap, 1f + MathF.Sin(animTime * 5.5f) * 0.05f, 1f - MathF.Sin(animTime * 5.5f) * 0.05f,
-                MathF.Cos(animTime * 5.5f) * 0.06f * facing, 0f, hover);
+            int flap = ((int)(animTime * 4.8f)) % 2;
+            float hover = MathF.Sin(animTime * 4.8f) * 6.5f;
+            return new KeyframePose(flap, 1f + MathF.Sin(animTime * 4.8f) * 0.035f, 1f - MathF.Sin(animTime * 4.8f) * 0.035f,
+                MathF.Cos(animTime * 4.8f) * 0.045f * facing, 0f, hover);
         }
 
         if (!isMoving)
             return new KeyframePose(0, IdleScaleX.Evaluate(animTime), IdleScaleY.Evaluate(animTime), 0f, 0f, 0f);
 
         return new KeyframePose(0,
-            WalkScaleX.Evaluate(animTime * 1.15f),
-            WalkScaleY.Evaluate(animTime * 1.15f),
-            MountTilt.Evaluate(animTime * 1.15f) * facing,
+            MountStrideScaleX.Evaluate(animTime),
+            MountStrideScaleY.Evaluate(animTime),
+            MountTilt.Evaluate(animTime) * facing,
             0f,
-            MountGallopY.Evaluate(animTime * 1.15f));
+            MountGallopY.Evaluate(animTime));
     }
 
     public static KeyframePose EvaluateNpc(float animTime, bool isCheering)
@@ -300,7 +320,7 @@ public static class KeyframeAnimator
             return new KeyframePose(0,
                 2f - NpcStretchY.Evaluate(animTime),
                 NpcStretchY.Evaluate(animTime),
-                MathF.Sin(animTime * 14f) * 0.08f,
+                MathF.Sin(animTime * 12f) * 0.06f,
                 0f,
                 NpcBounceY.Evaluate(animTime));
         }

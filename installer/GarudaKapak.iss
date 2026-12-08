@@ -2,7 +2,7 @@
 ; Created by Ariana Mischa Fadhila — Syubadubin Studios
 
 #define MyAppName "Garuda Kapak - Legenda Nusantara"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "Syubadubin Studios (Ariana Mischa Fadhila)"
 #define MyAppURL "https://github.com/SyubadubinStudios/Garuda.Kapak"
 #define MyAppExeName "GarudaKapak.Desktop.exe"

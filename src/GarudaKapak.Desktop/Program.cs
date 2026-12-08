@@ -119,5 +119,31 @@ internal static class Program
                 game.Tick(1 / 60.0);
             game.SaveScreenshot(Path.Combine(outDir, "gameplay_credits.png"));
         }
+
+        // 5. Mounted Combat Showcase: Wiro Sableng astride Kuda Sandelwood & Joni on Kerbau Raksasa vs Geng Motor!
+        using (var game = new GarudaKapakGame(enableDiskPersistence: false))
+        {
+            game.RunHeadless(frames: 2, frameSeconds: 1 / 60.0);
+            game.StartCombat(GameModeKind.StoryCampaign, stageIndex: 0, HeroId.WiroSableng,
+                [HeroId.Surti], showIntro: false);
+            var h0 = game.Simulation.HeroEntities[0];
+            ref var htr = ref game.Simulation.World.Get<Transform25D>(h0);
+            htr.X = 185f;
+            htr.Z = 258f;
+            game.Simulation.SpawnMount(MountId.KudaSandelwood, htr.X + 4f, htr.Z);
+            game.Simulation.SpawnMount(MountId.KerbauRaksasa, 120f, 295f);
+            game.Simulation.SpawnEnemy(EnemyId.GengMotor, 385f, 256f);
+            game.Simulation.SpawnEnemy(EnemyId.Preman, 460f, 240f);
+            game.Simulation.SpawnEnemy(EnemyId.Genderuwo, 515f, 270f);
+
+            for (int f = 0; f < 28; f++)
+            {
+                game.Input.SetKey(Keys.E, f == 1);      // Mount Kuda Sandelwood!
+                game.Input.SetKey(Keys.D, f >= 4 && f < 22);
+                game.Input.SetKey(Keys.J, f == 24);     // Mounted axe cleave!
+                game.Tick(1 / 60.0);
+            }
+            game.SaveScreenshot(Path.Combine(outDir, "gameplay_mounted_combat.png"));
+        }
     }
 }

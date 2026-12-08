@@ -262,4 +262,47 @@ public sealed class GarudaKapakTests
         sim.StartRun(GameModeKind.StoryCampaign, 0, HeroId.WiroSableng, null, showIntroCutscene: false);
         Assert.True(sim.NpcEntities.Count >= 2, "Stages should populate animated friendly Nusantara NPCs");
     }
+
+    [Fact]
+    public void HeroRunCycles_GengMotorPose_AndSeamlessAssetsAreValid()
+    {
+        // Verify smooth 4-frame hero run cycle selects dedicated run strip across all 4 frames
+        var seenFrames = new HashSet<int>();
+        for (int i = 0; i < 20; i++)
+        {
+            var pose = GarudaKapak.Core.World.KeyframeAnimator.EvaluateHero(FighterAction.Walk, i * 0.05f, 0f, 0f, 1);
+            Assert.True(pose.UseRunStrip, "Walking heroes must use dedicated 4-frame run sprite strips");
+            seenFrames.Add(pose.FrameIndex);
+        }
+        Assert.Equal(4, seenFrames.Count);
+
+        // Verify Geng Motor motorcycle keyframe evaluation
+        var bikerWalk = GarudaKapak.Core.World.KeyframeAnimator.EvaluateEnemy(
+            EnemyId.GengMotor, FighterAction.Walk, false, 0.25f, 0f, 0f, -1);
+        Assert.True(bikerWalk.Rotation > 0f, "Charging Geng Motor facing left should tilt into wheelie");
+
+        // Verify all new Rodin run strips, seated mounted sheets, seamless backdrops & roads exist in output Assets
+        string assetsDir = Path.Combine(AppContext.BaseDirectory, "Assets");
+        string[] requiredSprites =
+        [
+            "hero_joni_run.png", "hero_wiro_run.png", "hero_gaban_run.png",
+            "hero_surti_run.png", "hero_habib_run.png",
+            "heroes_mounted_a.png", "heroes_mounted_b.png",
+            "enemy_urban.png", "enemy_gaib.png", "mounts_land.png", "mounts_sky.png"
+        ];
+        foreach (string f in requiredSprites)
+            Assert.True(File.Exists(Path.Combine(assetsDir, "Sprites", f)), $"Missing sprite asset: {f}");
+
+        string[] requiredBackdrops =
+        [
+            "bg_jakarta.png", "bg_pasarmalam.png", "bg_kuburan.png",
+            "bg_jungle.png", "bg_borobudur.png", "bg_ocean.png", "bg_palace.png"
+        ];
+        foreach (string f in requiredBackdrops)
+            Assert.True(File.Exists(Path.Combine(assetsDir, "Backdrops", f)), $"Missing backdrop asset: {f}");
+
+        string[] requiredRoads = ["road_jakarta.png", "road_nature.png", "road_temple.png", "road_volcano.png"];
+        foreach (string f in requiredRoads)
+            Assert.True(File.Exists(Path.Combine(assetsDir, "Roads", f)), $"Missing road asset: {f}");
+    }
 }

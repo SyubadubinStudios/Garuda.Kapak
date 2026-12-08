@@ -89,8 +89,10 @@ jobs:
         with:
           path: all-artifacts
           merge-multiple: true
-      - name: Upload native installers (.exe & .dmg) to GitHub Release
+      - name: Upload native installers (.exe, .dmg, .tar.gz) to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload "${GITHUB_REF_NAME}" all-artifacts/* --repo "${GITHUB_REPOSITORY}" --clobber || true
+          gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1 || \
+            gh release create "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --title "Garuda Kapak: Legenda Nusantara ${GITHUB_REF_NAME}" --generate-notes
+          gh release upload "${GITHUB_REF_NAME}" all-artifacts/* --repo "${GITHUB_REPOSITORY}" --clobber
